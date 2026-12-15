@@ -1,0 +1,133 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../../core/adb/adb_client.dart';
+import '../../../core/adb/attempt.dart';
+import '../../../core/safe_change_notifier.dart';
+import '../data/device_repository.dart';
+import '../domain/device.dart';
+import '../domain/mdns_service.dart';
+
+/// Owns the live device list and the currently selected device.
+final class DevicesController extends SafeChangeNotifier {
+  DevicesController(
+    this._repository, {
+    this.pollInterval = const Duration(seconds: 3),
+  });
+
+  final DeviceRepository _repository;
+  final Duration pollInterval;
+
+  List<Device> _devices = const [];
+  List<MdnsService> _nearby = const [];
+  AdbException? _error;
+  String? _selectedSerial;
+  bool _hasLoaded = false;
+  Timer? _timer;
+  Future<void>? _refreshing;
+
+  List<Device> get devices => _devices;
+
+  /// Services on the network that are not connected yet.
+  List<MdnsService> get nearby => _nearby;
+
+  AdbException? get error => _error;
+
+  bool get hasLoaded => _hasLoaded;
+
+  /// The device that the per-device pages act on: the chosen one while it is
+  /// online, otherwise the first online device.
+  Device? get selected {
+    final online = _devices.where((device) => device.isOnline);
+    return online.where((d) => d.serial == _selectedSerial).firstOrNull ??
+        online.firstOrNull;
+  }
+
+  void select(String serial) {
+    _selectedSerial = serial;
+    notifyListeners();
+  }
+
+  void start() {
+    _timer ??= Timer.periodic(pollInterval, (_) => unawaited(refresh()));
+    unawaited(refresh());
+  }
+
+  /// Reloads the list. Calls made while a reload runs share its result.
+  Future<void> refresh() =>
+      _refreshing ??= _load().whenComplete(() => _refreshing = null);
+
+  Future<AdbException?> connect(String address) =>
+      _act(() => _repository.connect(address));
+
+  Future<AdbException?> disconnect(Device device) =>
+      _act(() => _repository.disconnect(device.serial));
+
+  Future<AdbException?> switchToWifi(Device device) =>
+      _act(() => _repository.switchToWifi(device.serial));
+
+  Future<AdbException?> restartServer() => _act(_repository.restartServer);
+
+  Future<AdbException?> _act(Future<void> Function() action) async {
+    final error = await attempt(action);
+    await refresh();
+    return error;
+  }
+
+  /// Listeners are told only about real changes, so that the three-second
+  /// poll does not rebuild pages for nothing.
+  Future<void> _load() async {
+    var devices = const <Device>[];
+    var nearby = const <MdnsService>[];
+    AdbException? failure;
+    try {
+      devices = await _repository.devices();
+      nearby = _notConnected(await _services(), devices);
+    } on AdbException catch (error) {
+      failure = error;
+    }
+    final isUnchanged =
+        _hasLoaded &&
+        listEquals(devices, _devices) &&
+        listEquals(nearby, _nearby) &&
+        failure?.toString() == _error?.toString();
+    if (isUnchanged) {
+      return;
+    }
+    _devices = List.unmodifiable(devices);
+    _nearby = List.unmodifiable(nearby);
+    _error = failure;
+    _hasLoaded = true;
+    notifyListeners();
+  }
+
+  Future<List<MdnsService>> _services() async {
+    try {
+      return await _repository.services();
+    } on AdbException {
+      // Discovery is a convenience; some adb builds and networks lack it.
+      return const [];
+    }
+  }
+
+  List<MdnsService> _notConnected(
+    List<MdnsService> services,
+    List<Device> devices,
+  ) => [
+    for (final service in services)
+      if ((service.isConnect || service.isPairing) &&
+          !devices.any(
+            (device) =>
+                device.serial.startsWith('${service.host}:') ||
+                device.serial.startsWith('${service.name}.'),
+          ))
+        service,
+  ];
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+}
