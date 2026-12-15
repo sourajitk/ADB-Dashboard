@@ -3,7 +3,9 @@
 # Reads the certificate (a base64-encoded .p12 file) from $CERTIFICATE and its
 # password from $PASSWORD. Does nothing when no certificate is given, so that
 # builds without the secrets still work. On success it sets CODESIGN_IDENTITY
-# for the steps that follow, through $GITHUB_ENV.
+# for the steps that follow, through $GITHUB_ENV. If the file holds several
+# identities, the one named by $SIGNING_IDENTITY_NAME (default "ADB Dashboard
+# Self-Signed") is used.
 # Usage: tool/import_signing_certificate.sh <temporary folder>
 set -euo pipefail
 
@@ -32,10 +34,29 @@ existing=$(security list-keychains -d user | tr -d '"')
 # shellcheck disable=SC2086
 security list-keychains -d user -s "$keychain" $existing
 
-identity=$(security find-identity "$keychain" | awk '/^ *1\)/ {print $2}')
-if [[ -z $identity ]]; then
+# One "hash<TAB>"name"" line per identity. find-identity lists them twice
+# (all, then the valid ones), so repeats are dropped.
+identities=$(security find-identity "$keychain" |
+  awk '/^ +[0-9]+\) / && !seen[$2]++ && match($0, /"[^"]*"/) {
+    print $2 "\t" substr($0, RSTART, RLENGTH)
+  }')
+if [[ -z $identities ]]; then
   echo "The certificate holds no signing identity." >&2
   exit 1
+fi
+if [[ $(printf '%s\n' "$identities" | wc -l) -eq 1 ]]; then
+  identity=$(printf '%s' "$identities" | cut -f1)
+else
+  # Several were exported; take the one named SIGNING_IDENTITY_NAME. Names
+  # are not printed, as they can hold an e-mail address.
+  wanted="\"${SIGNING_IDENTITY_NAME:-ADB Dashboard Self-Signed}\""
+  identity=$(printf '%s\n' "$identities" |
+    awk -F'\t' -v wanted="$wanted" '$2 == wanted {print $1; exit}')
+  if [[ -z $identity ]]; then
+    echo "The certificate holds several identities and none is named" \
+      "SIGNING_IDENTITY_NAME (default: ADB Dashboard Self-Signed)." >&2
+    exit 1
+  fi
 fi
 echo "CODESIGN_IDENTITY=$identity" >> "${GITHUB_ENV:?GITHUB_ENV}"
 echo "Signing with identity $identity."
