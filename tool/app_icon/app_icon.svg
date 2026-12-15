@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- A phone beside dashboard cards. The 100 px margin follows the macOS
+       icon grid; the other platforms are exported without it. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#d3e3fd"/>
+  <rect x="224" y="224" width="264" height="576" rx="76" fill="#0b57d0"/>
+  <path d="M322 286 L390 286" stroke="#d3e3fd" stroke-width="28"
+        stroke-linecap="round"/>
+  <rect x="528" y="224" width="272" height="268" rx="76" fill="#062e6f"/>
+  <path d="M598 420 L598 356 M664 420 L664 300 M730 420 L730 378"
+        stroke="#a8c7fa" stroke-width="38" stroke-linecap="round"/>
+  <rect x="528" y="532" width="272" height="268" rx="76" fill="#ffb871"/>
+</svg>
