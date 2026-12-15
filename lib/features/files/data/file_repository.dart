@@ -2,6 +2,7 @@ import '../../../core/adb/adb_client.dart';
 import '../../../core/copy_meter.dart';
 import '../../../core/transfer.dart';
 import '../domain/remote_entry.dart';
+import 'app_data.dart';
 import 'local_size.dart';
 
 final RegExp _listing = RegExp(
@@ -53,7 +54,10 @@ final class FileRepository {
     // The trailing slash makes `ls` follow a link to a folder.
     final directory = path.endsWith('/') ? path : '$path/';
     return parseListing(
-      await _adb.shell(serial, 'ls -lA ${shellQuote(directory)}'),
+      await _adb.shell(
+        serial,
+        '${runAsPrefix(directory)}ls -lA ${shellQuote(directory)}',
+      ),
     );
   }
 
@@ -63,6 +67,40 @@ final class FileRepository {
     String localDirectory, {
     CopyListener? onProgress,
   }) {
+    if (privatePackage(remote) == null) {
+      return _pull(serial, remote, localDirectory, onProgress);
+    }
+    final staging = AppDataStaging(_adb);
+    return staging.withFolder(serial, (folder) async {
+      await staging.export(serial, remote, folder);
+      final staged = '$folder/${remote.split('/').last}';
+      await _pull(serial, staged, localDirectory, onProgress);
+    });
+  }
+
+  Future<void> push(
+    String serial,
+    String localPath,
+    String remoteDirectory, {
+    CopyListener? onProgress,
+  }) {
+    if (privatePackage(remoteDirectory) == null) {
+      return _push(serial, localPath, remoteDirectory, onProgress);
+    }
+    final staging = AppDataStaging(_adb);
+    return staging.withFolder(serial, (folder) async {
+      await _push(serial, localPath, folder, onProgress);
+      final name = _localName(localPath);
+      await staging.import(serial, folder, name, remoteDirectory);
+    });
+  }
+
+  Future<void> _pull(
+    String serial,
+    String remote,
+    String localDirectory,
+    CopyListener? onProgress,
+  ) {
     final local = '$localDirectory/${remote.split('/').last}';
     return _copy(
       ['-s', serial, 'pull', remote, localDirectory],
@@ -72,13 +110,13 @@ final class FileRepository {
     );
   }
 
-  Future<void> push(
+  Future<void> _push(
     String serial,
     String localPath,
-    String remoteDirectory, {
+    String remoteDirectory,
     CopyListener? onProgress,
-  }) {
-    final name = localPath.split(RegExp(r'[/\\]')).last;
+  ) {
+    final name = _localName(localPath);
     return _copy(
       ['-s', serial, 'push', localPath, '$remoteDirectory/'],
       total: () => _localSize(localPath),
@@ -87,13 +125,16 @@ final class FileRepository {
     );
   }
 
+  String _localName(String path) => path.split(RegExp(r'[/\\]')).last;
+
   /// The bytes in the file or folder at [path] on the device, or null if
   /// there is nothing there to read.
   Future<int?> remoteSize(String serial, String path) async {
     try {
       final output = await _adb.shell(
         serial,
-        'find -H ${shellQuote(path)} -type f -exec stat -c %s {} +',
+        '${runAsPrefix(path)}find -H ${shellQuote(path)} '
+        '-type f -exec stat -c %s {} +',
       );
       return output
           .split('\n')
@@ -121,9 +162,15 @@ final class FileRepository {
           );
   }
 
-  Future<void> makeDirectory(String serial, String path) =>
-      _adb.shell(serial, 'mkdir ${shellQuote(path)}', announce: true);
+  Future<void> makeDirectory(String serial, String path) => _adb.shell(
+    serial,
+    '${runAsPrefix(path)}mkdir ${shellQuote(path)}',
+    announce: true,
+  );
 
-  Future<void> delete(String serial, String path) =>
-      _adb.shell(serial, 'rm -rf ${shellQuote(path)}', announce: true);
+  Future<void> delete(String serial, String path) => _adb.shell(
+    serial,
+    '${runAsPrefix(path)}rm -rf ${shellQuote(path)}',
+    announce: true,
+  );
 }

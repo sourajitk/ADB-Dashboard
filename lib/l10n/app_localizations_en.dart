@@ -434,6 +434,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionDone => 'Done.';
 
   @override
+  String get columnName => 'Name';
+
+  @override
+  String get columnModified => 'Modified';
+
+  @override
+  String get shortcutDownload => 'Download';
+
+  @override
+  String get shortcutPictures => 'Pictures';
+
+  @override
+  String get shortcutMovies => 'Movies';
+
+  @override
+  String get shortcutInternal => 'Internal storage';
+
+  @override
+  String get shortcutAppData => 'App data (debuggable)';
+
+  @override
+  String get dropHint => 'Drop files here to push them to this folder';
+
+  @override
+  String get copyPath => 'Copy path';
+
+  @override
+  String get pathCopied => 'Path copied.';
+
+  @override
+  String get noDebuggableApps => 'No debuggable apps.';
+
+  @override
+  String moreActions(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get upFolder => 'Up one folder';
 
   @override

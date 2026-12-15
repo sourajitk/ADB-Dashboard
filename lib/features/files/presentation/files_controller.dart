@@ -2,16 +2,24 @@ import '../../../core/adb/adb_client.dart';
 import '../../../core/adb/attempt.dart';
 import '../../../core/safe_change_notifier.dart';
 import '../../../core/transfer.dart';
+import '../data/app_data.dart';
 import '../data/file_repository.dart';
 import '../domain/remote_entry.dart';
 
 /// State of the file explorer for one device.
 final class FilesController extends SafeChangeNotifier {
-  FilesController(this._repository, this.serial);
+  FilesController(
+    this._repository,
+    this.serial, {
+    required this._debuggableApps,
+  });
 
   static const String home = '/sdcard';
 
   final FileRepository _repository;
+
+  /// The packages listed under [appDataRoot].
+  final Future<List<String>> Function() _debuggableApps;
   final String serial;
 
   String _path = home;
@@ -26,6 +34,9 @@ final class FilesController extends SafeChangeNotifier {
   AdbException? get error => _error;
   bool get isLoading => _isLoading;
 
+  /// True where the list is of apps, which nothing can be added to.
+  bool get isAppList => _path == appDataRoot;
+
   /// The copy that is running, or null when idle.
   Transfer? get transfer => _transfer;
 
@@ -38,7 +49,12 @@ final class FilesController extends SafeChangeNotifier {
     var entries = const <RemoteEntry>[];
     AdbException? failure;
     try {
-      entries = await _repository.list(serial, path);
+      entries = path == appDataRoot
+          ? [
+              for (final package in await _debuggableApps())
+                RemoteEntry.app(package),
+            ]
+          : await _repository.list(serial, path);
     } on AdbException catch (error) {
       failure = error;
     }
@@ -51,7 +67,9 @@ final class FilesController extends SafeChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> up() => open(parentOfRemote(_path));
+  /// The list of apps is a place of its own: the folder above it on the
+  /// device cannot be read.
+  Future<void> up() => open(isAppList ? home : parentOfRemote(_path));
 
   Future<void> reload() => open(_path);
 
@@ -68,6 +86,10 @@ final class FilesController extends SafeChangeNotifier {
 
   Future<AdbException?> push(List<String> localPaths) async {
     final destination = _path;
+    // Dropped files can arrive while another copy runs.
+    if (destination == appDataRoot || _transfer != null) {
+      return null;
+    }
     AdbException? failure;
     for (final (index, local) in localPaths.indexed) {
       final name = local.split(RegExp(r'[/\\]')).last;

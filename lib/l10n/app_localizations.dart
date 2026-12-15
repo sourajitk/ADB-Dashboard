@@ -862,6 +862,84 @@ abstract class AppLocalizations {
   /// **'Done.'**
   String get actionDone;
 
+  /// No description provided for @columnName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get columnName;
+
+  /// No description provided for @columnModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified'**
+  String get columnModified;
+
+  /// No description provided for @shortcutDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get shortcutDownload;
+
+  /// No description provided for @shortcutPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get shortcutPictures;
+
+  /// No description provided for @shortcutMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'Movies'**
+  String get shortcutMovies;
+
+  /// No description provided for @shortcutInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal storage'**
+  String get shortcutInternal;
+
+  /// No description provided for @shortcutAppData.
+  ///
+  /// In en, this message translates to:
+  /// **'App data (debuggable)'**
+  String get shortcutAppData;
+
+  /// No description provided for @dropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files here to push them to this folder'**
+  String get dropHint;
+
+  /// No description provided for @copyPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy path'**
+  String get copyPath;
+
+  /// No description provided for @pathCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Path copied.'**
+  String get pathCopied;
+
+  /// No description provided for @noDebuggableApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No debuggable apps.'**
+  String get noDebuggableApps;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {name}'**
+  String moreActions(String name);
+
+  /// No description provided for @itemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String itemCount(int count);
+
   /// No description provided for @upFolder.
   ///
   /// In en, this message translates to:

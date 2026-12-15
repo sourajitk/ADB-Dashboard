@@ -22,8 +22,10 @@ Material 3.
     filter by user, system, debuggable or running; install, launch, force
     stop, restart, clear data, uninstall, save APKs, toggle runtime
     permissions, test deep links.
-  - **Files:** browse, upload, download, create folders, delete. Copies show
-    how far they are and how fast.
+  - **Files:** shortcuts to the usual folders and to the private data of
+    debuggable apps; browse by the path, upload by button or drag and drop,
+    download, create folders, delete. Copies show how far they are and how
+    fast.
 - **Monitor**
   - **Logcat:** live log with level and text filters, pause and clear.
   - **Performance:** CPU, plus memory and frame rate of the app on screen, over

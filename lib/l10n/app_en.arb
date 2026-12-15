@@ -187,6 +187,33 @@
   },
   "uninstallBody": "The app and its data are removed from the device.",
   "actionDone": "Done.",
+  "columnName": "Name",
+  "columnModified": "Modified",
+  "shortcutDownload": "Download",
+  "shortcutPictures": "Pictures",
+  "shortcutMovies": "Movies",
+  "shortcutInternal": "Internal storage",
+  "shortcutAppData": "App data (debuggable)",
+  "dropHint": "Drop files here to push them to this folder",
+  "copyPath": "Copy path",
+  "pathCopied": "Path copied.",
+  "noDebuggableApps": "No debuggable apps.",
+  "moreActions": "More actions for {name}",
+  "@moreActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "upFolder": "Up one folder",
   "newFolder": "New folder",
   "folderName": "Folder name",

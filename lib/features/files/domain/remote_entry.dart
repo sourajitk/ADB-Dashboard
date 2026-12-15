@@ -5,7 +5,16 @@ final class RemoteEntry {
     required this.permissions,
     required this.size,
     required this.modified,
-  });
+  }) : isApp = false;
+
+  /// The private folder of a debuggable app, which no listing describes.
+  const RemoteEntry.app(this.name)
+    : permissions = '',
+      size = 0,
+      modified = '',
+      isApp = true;
+
+  final bool isApp;
 
   final String name;
 
@@ -16,7 +25,7 @@ final class RemoteEntry {
   /// `yyyy-MM-dd HH:mm` in the device's time zone.
   final String modified;
 
-  bool get isDirectory => permissions.startsWith('d');
+  bool get isDirectory => isApp || permissions.startsWith('d');
 
   bool get isLink => permissions.startsWith('l');
 

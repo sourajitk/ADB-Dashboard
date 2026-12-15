@@ -47,6 +47,16 @@ final class AppCatalog {
     );
   }
 
+  /// Packages whose private data can be read, sorted by name. Empty when the
+  /// device would not say.
+  Future<List<String>> debuggablePackages(String serial) async {
+    final found = await _metadata(serial);
+    return [
+      for (final MapEntry(:key, :value) in found.entries)
+        if (value.isDebuggable) key,
+    ]..sort();
+  }
+
   Future<Set<String>?> running(String serial) async {
     try {
       final packages = await _repository.runningPackages(serial);

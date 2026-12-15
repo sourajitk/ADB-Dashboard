@@ -62,7 +62,7 @@ void main() {
       ('Overview', null, 'Quick shell'),
       ('Overview', null, 'Port forwarding'),
       ('Apps & files', 'Apps', 'com.example.app'),
-      ('Apps & files', 'Files', 'Download'),
+      ('Apps & files', 'Files', 'Backups'),
       ('Monitor', 'Logcat', 'Waiting for log lines…'),
       ('Monitor', 'Performance', 'Top processes'),
       ('Batch', null, '1. Choose devices'),
@@ -91,7 +91,7 @@ void main() {
     await openPage(tester, 'Devices');
     await openPage(tester, 'Apps & files');
 
-    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Backups'), findsOneWidget);
     await closeApp(tester);
   });
 

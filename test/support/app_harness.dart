@@ -115,7 +115,7 @@ AdbOutput respondWithFixtures(String command) => AdbOutput(
     _ when command.contains('pm list packages') =>
       'package:com.example.app versionCode:7',
     _ when command.contains('ls -lA') =>
-      'drwxrwx--- 2 root root 3452 2026-12-14 11:02 Download',
+      'drwxrwx--- 2 root root 3452 2026-12-14 11:02 Backups',
     _ => '',
   },
 );
