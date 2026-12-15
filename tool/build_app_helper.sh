@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuilds assets/icon_dumper.jar from tool/icon_dumper/IconDumper.java.
+# Rebuilds assets/app_helper.jar from tool/app_helper/AppHelper.java.
 # Needs a JDK and an Android SDK; set ANDROID_HOME to the SDK folder.
 set -eu
 
@@ -11,8 +11,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 javac --release 8 -Xlint:-options -classpath "$android_jar" \
-  -d "$work/classes" "$root/tool/icon_dumper/IconDumper.java"
+  -d "$work/classes" "$root/tool/app_helper/AppHelper.java"
 "$d8" --min-api 24 --lib "$android_jar" \
-  --output "$root/assets/icon_dumper.jar" \
+  --output "$root/assets/app_helper.jar" \
   "$work/classes/io/github/sourajitk/adbdashboard/"*.class
-echo "Built assets/icon_dumper.jar"
+echo "Built assets/app_helper.jar"

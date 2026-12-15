@@ -9,11 +9,15 @@ class PageHeader extends StatelessWidget {
     super.key,
     this.title,
     this.switcher,
+    this.subtitle,
     this.actions = const [],
   }) : assert((title == null) != (switcher == null), 'Pass exactly one');
 
   final String? title;
   final Widget? switcher;
+
+  /// A short line under the title or switcher.
+  final String? subtitle;
   final List<Widget> actions;
 
   @override
@@ -25,9 +29,7 @@ class PageHeader extends StatelessWidget {
       spacing: 12,
       runSpacing: 12,
       children: [
-        if (title case final title?)
-          Text(title, style: Theme.of(context).textTheme.headlineMedium),
-        ?switcher,
+        _buildLead(context),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -37,6 +39,30 @@ class PageHeader extends StatelessWidget {
       ],
     ),
   );
+
+  Widget _buildLead(BuildContext context) {
+    final theme = Theme.of(context);
+    final lead =
+        switcher ?? Text(title!, style: theme.textTheme.headlineMedium);
+    final subtitle = this.subtitle;
+    if (subtitle == null) {
+      return lead;
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        lead,
+        Text(
+          subtitle,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Gives a header button the shared width.

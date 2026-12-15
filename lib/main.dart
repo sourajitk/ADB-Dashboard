@@ -8,8 +8,8 @@ import 'app/services.dart';
 import 'core/adb/command_log.dart';
 import 'core/adb/process_adb_client.dart';
 import 'features/about/link_opener.dart';
+import 'features/apps/data/helper_file.dart';
 import 'features/apps/data/icon_cache.dart';
-import 'features/apps/data/icon_files.dart';
 import 'features/batch/data/saved_command_store.dart';
 import 'features/overview/data/screen_mirror.dart';
 import 'features/settings/data/settings_store.dart';
@@ -34,7 +34,7 @@ Future<void> main() async {
     settings: settings,
     links: const SystemLinkOpener(),
     iconCache: DiskIconCache(Directory('${cache.path}/icons')),
-    iconHelper: () => extractIconHelper(cache),
+    appHelper: () => extractDeviceHelper(cache),
     mirror: ScrcpyMirror(adbPath: () => settings.adbPath),
     savedCommands: PreferencesCommandStore(SharedPreferencesAsync()),
   );

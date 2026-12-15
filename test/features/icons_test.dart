@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:adb_dashboard/core/adb/adb_client.dart';
+import 'package:adb_dashboard/features/apps/data/device_helper.dart';
 import 'package:adb_dashboard/features/apps/data/icon_cache.dart';
 import 'package:adb_dashboard/features/apps/data/icon_repository.dart';
 import 'package:adb_dashboard/features/apps/domain/app_info.dart';
@@ -19,13 +20,13 @@ const _apps = [
 
 /// Answers the helper with one icon and one app it could not draw.
 AdbOutput _device(String command) => AdbOutput(
-  stdout: command.contains('IconDumper')
+  stdout: command.contains('AppHelper icons')
       ? 'a.drawn\t${base64.encode([1, 2, 3])}\r\nb.blank\t\nWARNING: x\n'
       : 'build/1',
 );
 
 AppIconRepository _repository(FakeAdbClient adb, IconCache cache) =>
-    AppIconRepository(adb, cache, () async => '/helper.jar');
+    AppIconRepository(adb, cache, DeviceHelper(adb, () async => '/helper.jar'));
 
 Future<Map<String, Uint8List>> _collect(AppIconRepository repository) async => {
   await for (final found in repository.icons('s1', _apps)) ...found,
@@ -40,8 +41,8 @@ void main() {
     final first = await _collect(repository);
     expect(first.keys, ['a.drawn']);
     expect(first['a.drawn'], [1, 2, 3]);
-    final helper = adb.commands.where((c) => c.contains('IconDumper')).single;
-    expect(helper, endsWith('IconDumper 96 a.drawn b.blank'));
+    final helper = adb.commands.where((c) => c.contains('AppHelper')).single;
+    expect(helper, endsWith('AppHelper icons 96 a.drawn b.blank'));
     expect(adb.commands.last, contains('rm -f /data/local/tmp/'));
 
     adb.commands.clear();

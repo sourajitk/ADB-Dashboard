@@ -1,7 +1,9 @@
 import '../core/adb/adb_client.dart';
 import '../core/adb/command_log.dart';
 import '../features/about/link_opener.dart';
+import '../features/apps/data/app_catalog.dart';
 import '../features/apps/data/app_repository.dart';
+import '../features/apps/data/device_helper.dart';
 import '../features/apps/data/icon_cache.dart';
 import '../features/apps/data/icon_repository.dart';
 import '../features/batch/data/saved_command_store.dart';
@@ -24,12 +26,13 @@ final class AppServices {
     required this.settings,
     required this.links,
     required IconCache iconCache,
-    required Future<String> Function() iconHelper,
+    required Future<String> Function() appHelper,
     required this.mirror,
     required this.savedCommands,
   }) : devices = DeviceRepository(adb),
        apps = AppRepository(adb),
-       icons = AppIconRepository(adb, iconCache, iconHelper),
+       catalog = AppCatalog(AppRepository(adb), DeviceHelper(adb, appHelper)),
+       icons = AppIconRepository(adb, iconCache, DeviceHelper(adb, appHelper)),
        files = FileRepository(adb),
        deviceInfo = DeviceInfoRepository(adb),
        controls = ControlsRepository(adb),
@@ -49,6 +52,7 @@ final class AppServices {
 
   final DeviceRepository devices;
   final AppRepository apps;
+  final AppCatalog catalog;
   final AppIconRepository icons;
   final FileRepository files;
   final DeviceInfoRepository deviceInfo;

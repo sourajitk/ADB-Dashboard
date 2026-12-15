@@ -67,8 +67,8 @@ flutter:
   assets:
     # Drawn by tool/app_icon/make_icons.swift.
     - assets/app_icon.png
-    # Built by tool/build_icon_dumper.sh.
-    - assets/icon_dumper.jar
+    # Built by tool/build_app_helper.sh.
+    - assets/app_helper.jar
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -7,6 +7,8 @@ import 'package:adb_dashboard/features/logcat/domain/log_entry.dart';
 import 'package:adb_dashboard/features/pairing/domain/address.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/app_harness.dart';
+
 void main() {
   test('parses device states, models and link types', () {
     final devices = parseDeviceList('''
@@ -60,27 +62,48 @@ studio-x\t_adb-tls-pairing._tcp\t192.168.1.47:37123
     expect(apps.first.versionCode, '10');
   });
 
-  test('reads version, debug flag and the first user permissions', () {
-    final details = parseAppDetails('''
-    versionName=2.4.0
-    flags=[ DEBUGGABLE HAS_CODE ]
+  test('reads the permissions of the first user', () {
+    final permissions = parsePermissions('''
     requested permissions:
       android.permission.CAMERA
     User 0:
       runtime permissions:
         android.permission.CAMERA: granted=true, flags=[ USER_SET]
-        android.permission.RECORD_AUDIO: granted=false
+        android.permission.ACCESS_FINE_LOCATION: granted=false
     User 10:
       runtime permissions:
         android.permission.CAMERA: granted=false
 ''');
 
-    expect(details.versionName, '2.4.0');
-    expect(details.isDebuggable, isTrue);
-    expect(details.permissions.map((p) => (p.shortName, p.isGranted)), [
-      ('CAMERA', true),
-      ('RECORD_AUDIO', false),
+    expect(permissions.map((p) => (p.title, p.isGranted)), [
+      ('Camera', true),
+      ('Access fine location', false),
     ]);
+  });
+
+  test('reads app metadata and skips broken lines', () {
+    final found = parseAppMetadata(
+      '${helperInfo('com.a', label: 'Café\tA', version: '2', bytes: 5)}\r\n'
+      '${helperInfo('com.b', label: '', version: '', isDebuggable: true)}\n'
+      'com.c\tnot base64!\t\t1\t0\n'
+      'WARNING: linker\n',
+    );
+
+    expect(found.keys, ['com.a', 'com.b']);
+    expect(found['com.a']!.label, 'Café\tA');
+    expect(found['com.a']!.sizeBytes, 5);
+    expect(found['com.b']!.label, isNull);
+    expect(found['com.b']!.versionName, isNull);
+    expect(found['com.b']!.sizeBytes, isNull);
+    expect(found['com.b']!.isDebuggable, isTrue);
+  });
+
+  test('names the packages that have a process', () {
+    expect(parseProcessPackages('NAME\ninit\ncom.a\ncom.b:remote\r\n\n'), {
+      'init',
+      'com.a',
+      'com.b',
+    });
   });
 
   test('parses a listing with spaces, links and folders first', () {

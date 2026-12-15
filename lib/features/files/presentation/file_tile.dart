@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/byte_size.dart';
 import '../../../shared/dialogs.dart';
 import '../../../shared/file_dialogs.dart';
 import '../../../shared/l10n.dart';
@@ -50,7 +51,7 @@ class FileTile extends StatelessWidget {
         : entry.isLink
         ? Icons.link
         : Icons.insert_drive_file_outlined;
-    final size = entry.isDirectory ? '' : '${_formatSize(entry.size)} · ';
+    final size = entry.isDirectory ? '' : '${formatBytes(l10n, entry.size)} · ';
     return ListTile(
       leading: Icon(icon),
       title: Text(entry.name),
@@ -74,15 +75,5 @@ class FileTile extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _formatSize(int bytes) {
-    if (bytes < 1024) {
-      return '$bytes B';
-    }
-    if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    }
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 }

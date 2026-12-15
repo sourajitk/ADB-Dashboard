@@ -19,10 +19,15 @@ final class AppRepository {
     );
   }
 
-  Future<AppDetails> details(String serial, String name) async =>
-      parseAppDetails(
+  /// The runtime permissions, which are the ones that can be toggled.
+  Future<List<AppPermission>> permissions(String serial, String name) async =>
+      parsePermissions(
         await _adb.shell(serial, 'dumpsys package ${_checked(name)}'),
       );
+
+  /// The packages that have a process right now.
+  Future<Set<String>> runningPackages(String serial) async =>
+      parseProcessPackages(await _adb.shell(serial, 'ps -A -o NAME'));
 
   Future<void> launch(String serial, String name) async => _shellExpecting(
     serial,

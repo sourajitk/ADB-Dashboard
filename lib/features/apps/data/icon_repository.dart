@@ -3,25 +3,21 @@ import 'dart:typed_data';
 
 import '../../../core/adb/adb_client.dart';
 import '../domain/app_info.dart';
+import 'device_helper.dart';
 import 'icon_cache.dart';
 
-/// Gets app icons from the cache, or else from the device. adb has no command
-/// for icons, so a small helper is pushed to the device and run there; see
-/// `tool/icon_dumper/IconDumper.java`.
+/// Gets app icons from the cache, or else from the device, which draws them
+/// through the [DeviceHelper].
 final class AppIconRepository {
   AppIconRepository(this._adb, this._cache, this._helper);
 
   static const int _pixels = 96;
   static const int _batchSize = 40;
-  static const String _helperClass =
-      'io.github.sourajitk.adbdashboard.IconDumper';
   static final RegExp _safeName = RegExp(r'^[A-Za-z0-9_.]+$');
 
   final AdbClient _adb;
   final IconCache _cache;
-
-  /// The path of the helper on this computer.
-  final Future<String> Function() _helper;
+  final DeviceHelper _helper;
 
   /// Icons by package name: first the cached ones, then the rest in batches.
   Stream<Map<String, Uint8List>> icons(
@@ -57,25 +53,17 @@ final class AppIconRepository {
     String folder,
     Map<String, String> keys,
   ) async* {
-    // A unique name lets two loads run without removing each other's helper.
-    final remote =
-        '/data/local/tmp/adb_dashboard_icons_'
-        '${DateTime.now().microsecondsSinceEpoch}.jar';
-    await _adb.output(['-s', serial, 'push', await _helper(), remote]);
+    final session = await _helper.open(serial);
     try {
       final names = keys.keys.toList();
       for (var start = 0; start < names.length; start += _batchSize) {
         final batch = names.skip(start).take(_batchSize);
-        final output = await _adb.shell(
-          serial,
-          'CLASSPATH=$remote app_process /system/bin '
-          '$_helperClass $_pixels ${batch.join(' ')}',
-        );
+        final output = await session.run(['icons', '$_pixels', ...batch]);
         yield await _store(folder, keys, output);
       }
       await _cache.removeOlder(folder, keys.values.toSet());
     } finally {
-      await _adb.run(['-s', serial, 'shell', 'rm -f $remote']);
+      await session.close();
     }
   }
 

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:adb_dashboard/features/devices/domain/device.dart';
+import 'package:adb_dashboard/shared/search_field.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -118,6 +119,25 @@ void main() {
         expect(size.height, 40, reason: page);
       }
     }
+    await closeApp(tester);
+  }, variant: _macOS);
+
+  testWidgets('app filter chips match the control height', (tester) async {
+    await pumpApp(tester);
+    await openPage(tester, 'Apps & files');
+    final chips = find.byType(FilterChip);
+    final search = tester.getRect(find.byType(SearchField));
+    Finder chip(String label) => find.widgetWithText(FilterChip, label);
+    final width = tester.getSize(chip('Debuggable')).width;
+
+    expect(chips, findsNWidgets(4));
+    for (var i = 0; i < 4; i++) {
+      expect(tester.getSize(chips.at(i)).height, 40);
+      expect(tester.getCenter(chips.at(i)).dy, search.center.dy);
+    }
+    await tester.tap(chip('Debuggable'));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(chip('Debuggable')).width, width);
     await closeApp(tester);
   }, variant: _macOS);
 }

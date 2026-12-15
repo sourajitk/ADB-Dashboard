@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/dimensions.dart';
 import '../../../../shared/l10n.dart';
+import '../../../../shared/monospace.dart';
 
+/// A link to try on the device, and the button that opens it.
 class DeepLinkField extends StatefulWidget {
   const DeepLinkField({super.key, required this.onOpen});
 
@@ -28,17 +31,29 @@ class _DeepLinkFieldState extends State<DeepLinkField> {
   }
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: _link,
-    decoration: InputDecoration(
-      labelText: context.l10n.deepLink,
-      hintText: context.l10n.deepLinkHint,
-      suffixIcon: IconButton(
-        tooltip: context.l10n.openOnDevice,
-        icon: const Icon(Icons.open_in_new),
-        onPressed: _open,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      Semantics(
+        label: context.l10n.deepLink,
+        child: TextField(
+          controller: _link,
+          style: monospace.copyWith(fontSize: 14),
+          decoration: InputDecoration(
+            hintText: context.l10n.deepLinkHint,
+            constraints: const BoxConstraints(
+              minHeight: AppDimensions.controlHeight,
+            ),
+          ),
+          onSubmitted: (_) => _open(),
+        ),
       ),
-    ),
-    onSubmitted: (_) => _open(),
+      FilledButton.icon(
+        onPressed: _open,
+        icon: const Icon(Icons.open_in_new),
+        label: Text(context.l10n.openOnDevice),
+      ),
+    ],
   );
 }

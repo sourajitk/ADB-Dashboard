@@ -4,11 +4,10 @@ import '../../../app/dimensions.dart';
 import '../../../app/services.dart';
 import '../../../shared/l10n.dart';
 import '../../../shared/page_layout.dart';
-import '../../../shared/search_field.dart';
-import '../../../shared/ticked_segmented_button.dart';
 import 'apps_controller.dart';
 import 'widgets/app_details_panel.dart';
-import 'widgets/app_list.dart';
+import 'widgets/app_filters.dart';
+import 'widgets/app_table.dart';
 
 class AppsScreen extends StatefulWidget {
   const AppsScreen({
@@ -35,6 +34,7 @@ class _AppsScreenState extends State<AppsScreen> {
     _apps = AppsController(
       widget.services.apps,
       widget.serial,
+      catalog: widget.services.catalog,
       icons: widget.services.icons,
     );
     _apps.load().ignore();
@@ -65,6 +65,7 @@ class _AppsScreenState extends State<AppsScreen> {
       children: [
         PageHeader(
           switcher: widget.switcher,
+          subtitle: _summary(context),
           actions: [
             HeaderButton(
               child: FilledButton.icon(
@@ -75,15 +76,25 @@ class _AppsScreenState extends State<AppsScreen> {
             ),
           ],
         ),
-        _Filters(apps: _apps),
+        AppFilters(apps: _apps),
         if (_apps.isBusy || _apps.isLoading) const LinearProgressIndicator(),
         Expanded(child: _buildContent()),
       ],
     ),
   );
 
+  /// How many apps there are, once that is known.
+  String _summary(BuildContext context) {
+    if (_apps.isLoading || _apps.error != null) {
+      return '';
+    }
+    final l10n = context.l10n;
+    return _apps.showSystem
+        ? l10n.systemAppCount(_apps.total)
+        : l10n.userAppCount(_apps.total);
+  }
+
   Widget _buildContent() {
-    final list = AppList(apps: _apps);
     if (_apps.error case final error?) {
       return StateMessage(
         icon: Icons.error_outline,
@@ -94,40 +105,20 @@ class _AppsScreenState extends State<AppsScreen> {
         ),
       );
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
-      children: [
-        Expanded(flex: 3, child: list),
-        Expanded(
-          flex: 2,
-          child: AppDetailsPanel(apps: _apps, dialogs: widget.services.dialogs),
-        ),
-      ],
-    );
-  }
-}
-
-class _Filters extends StatelessWidget {
-  const _Filters({required this.apps});
-
-  final AppsController apps;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Row(
-      spacing: 12,
-      children: [
-        TickedSegmentedButton<bool>(
-          options: {false: l10n.userApps, true: l10n.systemApps},
-          selected: apps.showSystem,
-          onSelected: (showSystem) => apps.setShowSystem(value: showSystem),
-        ),
-        Expanded(
-          child: SearchField(hint: l10n.searchApps, onChanged: apps.search),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          Expanded(
+            child: AppTable(apps: _apps, dialogs: widget.services.dialogs),
+          ),
+          SizedBox(
+            width: constraints.maxWidth < 1000 ? 288 : 320,
+            child: AppDetailsPanel(apps: _apps),
+          ),
+        ],
+      ),
     );
   }
 }

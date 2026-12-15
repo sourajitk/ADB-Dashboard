@@ -673,7 +673,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchApps.
   ///
   /// In en, this message translates to:
-  /// **'Search by package name'**
+  /// **'Search apps'**
   String get searchApps;
 
   /// No description provided for @installApk.
@@ -681,12 +681,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Install APK'**
   String get installApk;
-
-  /// No description provided for @appVersionCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Version code {code}'**
-  String appVersionCode(String code);
 
   /// No description provided for @noApps.
   ///
@@ -706,11 +700,77 @@ abstract class AppLocalizations {
   /// **'Debuggable'**
   String get debuggable;
 
-  /// No description provided for @versionName.
+  /// No description provided for @running.
   ///
   /// In en, this message translates to:
-  /// **'Version {version}'**
-  String versionName(String version);
+  /// **'Running'**
+  String get running;
+
+  /// No description provided for @userAppCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 user app} other{{count} user apps}}'**
+  String userAppCount(int count);
+
+  /// No description provided for @systemAppCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 system app} other{{count} system apps}}'**
+  String systemAppCount(int count);
+
+  /// No description provided for @columnApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get columnApp;
+
+  /// No description provided for @columnVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get columnVersion;
+
+  /// No description provided for @columnSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get columnSize;
+
+  /// No description provided for @columnActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get columnActions;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get notAvailable;
+
+  /// No description provided for @debuggablePackage.
+  ///
+  /// In en, this message translates to:
+  /// **'{package} · debuggable'**
+  String debuggablePackage(String package);
+
+  /// No description provided for @restart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get restart;
+
+  /// No description provided for @allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get allowed;
+
+  /// No description provided for @denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get denied;
 
   /// No description provided for @launch.
   ///
@@ -861,6 +921,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copying {name}…'**
   String copying(String name);
+
+  /// No description provided for @bytesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} B'**
+  String bytesValue(String value);
+
+  /// No description provided for @kilobytesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} KB'**
+  String kilobytesValue(String value);
 
   /// No description provided for @deleteTitle.
   ///

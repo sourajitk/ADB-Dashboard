@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:adb_dashboard/app/app.dart';
@@ -83,12 +84,34 @@ final class MemoryIconCache implements IconCache {
   Future<void> clear() async => entries.clear();
 }
 
+/// One line of the device helper's answer to `info`.
+String helperInfo(
+  String package, {
+  required String label,
+  String version = '1.0',
+  int bytes = 0,
+  bool isDebuggable = false,
+}) => [
+  package,
+  base64.encode(utf8.encode(label)),
+  base64.encode(utf8.encode(version)),
+  '$bytes',
+  if (isDebuggable) '1' else '0',
+].join('\t');
+
 AdbOutput respondWithFixtures(String command) => AdbOutput(
   stdout: switch (command) {
     'devices -l' =>
       'emulator-5554 device model:Test_Phone\n'
           'a1b2 unauthorized usb:1\n',
     _ when command.contains('getprop') => '16\n36\n',
+    _ when command.endsWith('AppHelper info') => helperInfo(
+      'com.example.app',
+      label: 'Example App',
+      version: '2.4.0',
+      bytes: 48 * 1024 * 1024,
+      isDebuggable: true,
+    ),
     _ when command.contains('pm list packages') =>
       'package:com.example.app versionCode:7',
     _ when command.contains('ls -lA') =>
@@ -119,7 +142,7 @@ Future<void> pumpApp(
         ),
         links: links ?? RecordingLinkOpener(),
         iconCache: iconCache ?? MemoryIconCache(),
-        iconHelper: () async => '/helper.jar',
+        appHelper: () async => '/helper.jar',
         mirror: _NoMirror(),
         savedCommands: MemoryCommandStore(),
       ),

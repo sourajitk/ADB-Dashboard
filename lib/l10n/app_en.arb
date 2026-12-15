@@ -120,27 +120,44 @@
   "noDeviceBody": "Connect or pair a device to use this page.",
   "userApps": "User apps",
   "systemApps": "System",
-  "searchApps": "Search by package name",
+  "searchApps": "Search apps",
   "installApk": "Install APK",
-  "appVersionCode": "Version code {code}",
-  "@appVersionCode": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
   "noApps": "No apps found.",
   "selectApp": "Select an app to see its details.",
   "debuggable": "Debuggable",
-  "versionName": "Version {version}",
-  "@versionName": {
+  "running": "Running",
+  "userAppCount": "{count, plural, =1{1 user app} other{{count} user apps}}",
+  "@userAppCount": {
     "placeholders": {
-      "version": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "systemAppCount": "{count, plural, =1{1 system app} other{{count} system apps}}",
+  "@systemAppCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "columnApp": "App",
+  "columnVersion": "Version",
+  "columnSize": "Size",
+  "columnActions": "Actions",
+  "notAvailable": "—",
+  "debuggablePackage": "{package} · debuggable",
+  "@debuggablePackage": {
+    "placeholders": {
+      "package": {
         "type": "String"
       }
     }
   },
+  "restart": "Restart",
+  "allowed": "Allowed",
+  "denied": "Denied",
   "launch": "Launch",
   "forceStop": "Force stop",
   "clearData": "Clear data",
@@ -197,6 +214,22 @@
   "@copying": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bytesValue": "{value} B",
+  "@bytesValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "kilobytesValue": "{value} KB",
+  "@kilobytesValue": {
+    "placeholders": {
+      "value": {
         "type": "String"
       }
     }

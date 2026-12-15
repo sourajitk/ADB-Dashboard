@@ -12,7 +12,14 @@ class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const fallback = Icon(Icons.android);
+    final colors = Theme.of(context).colorScheme;
+    final fallback = DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(Icons.android, color: colors.onPrimaryContainer),
+    );
     final bytes = this.bytes;
     // A fixed box, so that rows do not shift when the icon arrives.
     return SizedBox.square(

@@ -18,9 +18,10 @@ Material 3.
     battery saver, fake resolution, density and battery level, port
     forwarding.
 - **Apps & files**
-  - **Apps:** icons as the device draws them, install, launch, force stop,
-    clear data, uninstall, save APKs, toggle runtime permissions, test deep
-    links.
+  - **Apps:** names, icons as the device draws them, versions and APK sizes;
+    filter by user, system, debuggable or running; install, launch, force
+    stop, restart, clear data, uninstall, save APKs, toggle runtime
+    permissions, test deep links.
   - **Files:** browse, upload, download, create folders, delete.
 - **Monitor**
   - **Logcat:** live log with level and text filters, pause and clear.
@@ -71,18 +72,18 @@ git push origin v1.0.0
 Running the workflow by hand from the Actions tab builds everything without
 publishing. The builds are not signed with a developer certificate.
 
-## App icons
+## Device helper
 
-adb cannot return icons. The app pushes `assets/icon_dumper.jar` to
-`/data/local/tmp`, runs it there to draw the icons, and removes it. Icons are
-cached in the user's cache folder, keyed by Android build, package and version
-code; **Settings** can clear them.
+adb cannot return app names, icons or sizes. The app pushes
+`assets/app_helper.jar` to `/data/local/tmp`, runs it there to read them, and
+removes it. It only reads. Icons are cached in the user's cache folder, keyed
+by Android build, package and version code; **Settings** can clear them.
 
 The jar is committed, so building the app needs no Android SDK. After changing
-`tool/icon_dumper/IconDumper.java`, rebuild it (needs a JDK):
+`tool/app_helper/AppHelper.java`, rebuild it (needs a JDK):
 
 ```bash
-ANDROID_HOME=~/Library/Android/sdk ./tool/build_icon_dumper.sh
+ANDROID_HOME=~/Library/Android/sdk ./tool/build_app_helper.sh
 ```
 
 ## App icon

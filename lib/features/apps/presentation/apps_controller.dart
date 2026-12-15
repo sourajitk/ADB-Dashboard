@@ -5,43 +5,72 @@ import 'dart:typed_data';
 import '../../../core/adb/adb_client.dart';
 import '../../../core/adb/attempt.dart';
 import '../../../core/safe_change_notifier.dart';
+import '../data/app_catalog.dart';
 import '../data/app_repository.dart';
 import '../data/icon_repository.dart';
+import '../domain/app_filter.dart';
 import '../domain/app_info.dart';
 
 /// State of the app manager for one device.
 final class AppsController extends SafeChangeNotifier {
-  AppsController(this._repository, this.serial, {required this._icons});
+  AppsController(
+    this._repository,
+    this.serial, {
+    required this._catalog,
+    required this._icons,
+  });
 
   final AppRepository _repository;
+  final AppCatalog _catalog;
   final AppIconRepository _icons;
   final String serial;
 
-  List<AppInfo> _apps = const [];
+  AppListing _listing = const AppListing(apps: []);
   Map<String, Uint8List> _iconsByName = const {};
-  AppDetails? _details;
+  List<AppPermission>? _permissions;
   AdbException? _error;
   String? _selected;
-  String _query = '';
+  AppFilter _filter = const AppFilter();
   bool _showSystem = false;
   bool _isLoading = false;
   bool _isBusy = false;
   int _loadRequest = 0;
-  int _detailsRequest = 0;
+  int _permissionsRequest = 0;
 
+  /// The apps that pass the filter.
   List<AppInfo> get apps => [
-    for (final app in _apps)
-      if (app.packageName.toLowerCase().contains(_query)) app,
+    for (final app in _listing.apps)
+      if (_filter.matches(
+        app,
+        running: _listing.running,
+        hasMetadata: _listing.hasMetadata,
+      ))
+        app,
   ];
 
-  /// The app's icon, once it has been loaded.
-  Uint8List? icon(String name) => _iconsByName[name];
+  /// How many apps there are before filtering.
+  int get total => _listing.apps.length;
 
-  AppDetails? get details => _details;
+  /// The app's icon, once it has been loaded.
+  Uint8List? icon(String package) => _iconsByName[package];
+
+  AppInfo? get selected {
+    for (final app in _listing.apps) {
+      if (app.packageName == _selected) {
+        return app;
+      }
+    }
+    return null;
+  }
+
+  /// The selected app's permissions, or null until they are read.
+  List<AppPermission>? get permissions => _permissions;
   AdbException? get error => _error;
-  String? get selected => _selected;
+  AppFilter get filter => _filter;
   bool get showSystem => _showSystem;
   bool get isLoading => _isLoading;
+  bool get canFilterDebuggable => _listing.hasMetadata;
+  bool get canFilterRunning => _listing.running != null;
 
   /// True while an action such as an install is running.
   bool get isBusy => _isBusy;
@@ -52,21 +81,37 @@ final class AppsController extends SafeChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final apps = await _repository.apps(serial, system: _showSystem);
+      final listing = await _catalog.list(serial, system: _showSystem);
       if (request != _loadRequest) {
         return;
       }
-      _apps = List.unmodifiable(apps);
-      unawaited(_loadIcons(_apps, request));
+      _listing = listing;
+      unawaited(_loadIcons(listing.apps, request));
+      _keepSelection();
     } on AdbException catch (error) {
       if (request != _loadRequest) {
         return;
       }
-      _apps = const [];
+      _listing = const AppListing(apps: []);
       _error = error;
     }
     _isLoading = false;
     notifyListeners();
+  }
+
+  /// Keeps the selected app, or else selects the first one, so that the
+  /// details are never empty while there are apps.
+  void _keepSelection() {
+    final visible = apps;
+    final next =
+        selected?.packageName ??
+        (visible.isEmpty ? null : visible.first.packageName);
+    if (next == null) {
+      _selected = null;
+      _permissions = null;
+    } else {
+      unawaited(select(next));
+    }
   }
 
   Future<void> _loadIcons(List<AppInfo> apps, int request) async {
@@ -89,43 +134,64 @@ final class AppsController extends SafeChangeNotifier {
   Future<void> setShowSystem({required bool value}) {
     _showSystem = value;
     _selected = null;
-    _details = null;
+    _permissions = null;
     return load();
   }
 
-  void search(String query) {
-    _query = query.trim().toLowerCase();
+  void search(String query) =>
+      _setFilter(_filter.copyWith(query: query.trim().toLowerCase()));
+
+  void setDebuggableOnly({required bool value}) =>
+      _setFilter(_filter.copyWith(debuggableOnly: value));
+
+  Future<void> setRunningOnly({required bool value}) async {
+    _setFilter(_filter.copyWith(runningOnly: value));
+    if (value) {
+      await _refreshRunning();
+      notifyListeners();
+    }
+  }
+
+  void _setFilter(AppFilter filter) {
+    _filter = filter;
     notifyListeners();
   }
 
-  Future<AdbException?> select(String name) async {
-    final request = ++_detailsRequest;
-    _selected = name;
-    _details = null;
-    notifyListeners();
+  Future<AdbException?> select(String package) async {
+    final request = ++_permissionsRequest;
+    if (_selected != package) {
+      _selected = package;
+      _permissions = null;
+      notifyListeners();
+    }
     return attempt(() async {
-      final details = await _repository.details(serial, name);
-      if (request == _detailsRequest) {
-        _details = details;
+      final permissions = await _repository.permissions(serial, package);
+      if (request == _permissionsRequest) {
+        _permissions = permissions;
         notifyListeners();
       }
     });
   }
 
-  Future<AdbException?> launch(String name) =>
-      _act(() => _repository.launch(serial, name));
+  Future<AdbException?> launch(String package) =>
+      _act(() => _repository.launch(serial, package));
 
-  Future<AdbException?> forceStop(String name) =>
-      _act(() => _repository.forceStop(serial, name));
+  Future<AdbException?> forceStop(String package) =>
+      _act(() => _repository.forceStop(serial, package));
 
-  Future<AdbException?> clearData(String name) =>
-      _act(() => _repository.clearData(serial, name));
+  Future<AdbException?> restart(String package) => _act(() async {
+    await _repository.forceStop(serial, package);
+    await _repository.launch(serial, package);
+  });
 
-  Future<AdbException?> saveApks(String name, String directory) =>
-      _act(() => _repository.saveApks(serial, name, directory));
+  Future<AdbException?> clearData(String package) =>
+      _act(() => _repository.clearData(serial, package));
 
-  Future<AdbException?> openLink(String name, String link) =>
-      _act(() => _repository.openLink(serial, name, link));
+  Future<AdbException?> saveApks(String package, String directory) =>
+      _act(() => _repository.saveApks(serial, package, directory));
+
+  Future<AdbException?> openLink(String package, String link) =>
+      _act(() => _repository.openLink(serial, package, link));
 
   Future<AdbException?> install(String apkPath) async {
     final error = await _act(() => _repository.install(serial, apkPath));
@@ -133,27 +199,27 @@ final class AppsController extends SafeChangeNotifier {
     return error;
   }
 
-  Future<AdbException?> uninstall(String name) async {
-    final error = await _act(() => _repository.uninstall(serial, name));
-    if (error == null && _selected == name) {
-      _selected = null;
-      _details = null;
-    }
+  Future<AdbException?> uninstall(String package) async {
+    final error = await _act(() => _repository.uninstall(serial, package));
     await load();
     return error;
   }
 
   Future<AdbException?> setPermission(
-    String name,
+    String package,
     String permission, {
     required bool granted,
   }) async {
     final error = await _act(
-      () =>
-          _repository.setPermission(serial, name, permission, granted: granted),
+      () => _repository.setPermission(
+        serial,
+        package,
+        permission,
+        granted: granted,
+      ),
     );
-    if (_selected == name) {
-      await select(name);
+    if (_selected == package) {
+      await select(package);
     }
     return error;
   }
@@ -162,8 +228,22 @@ final class AppsController extends SafeChangeNotifier {
     _isBusy = true;
     notifyListeners();
     final error = await attempt(action);
+    // Most actions start or stop a process.
+    await _refreshRunning();
     _isBusy = false;
     notifyListeners();
     return error;
+  }
+
+  Future<void> _refreshRunning() async {
+    final request = _loadRequest;
+    final running = await _catalog.running(serial);
+    if (request == _loadRequest && running != null) {
+      _listing = AppListing(
+        apps: _listing.apps,
+        running: running,
+        hasMetadata: _listing.hasMetadata,
+      );
+    }
   }
 }

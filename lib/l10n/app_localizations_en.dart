@@ -314,15 +314,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get systemApps => 'System';
 
   @override
-  String get searchApps => 'Search by package name';
+  String get searchApps => 'Search apps';
 
   @override
   String get installApk => 'Install APK';
-
-  @override
-  String appVersionCode(String code) {
-    return 'Version code $code';
-  }
 
   @override
   String get noApps => 'No apps found.';
@@ -334,9 +329,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debuggable => 'Debuggable';
 
   @override
-  String versionName(String version) {
-    return 'Version $version';
+  String get running => 'Running';
+
+  @override
+  String userAppCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count user apps',
+      one: '1 user app',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String systemAppCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count system apps',
+      one: '1 system app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get columnApp => 'App';
+
+  @override
+  String get columnVersion => 'Version';
+
+  @override
+  String get columnSize => 'Size';
+
+  @override
+  String get columnActions => 'Actions';
+
+  @override
+  String get notAvailable => '—';
+
+  @override
+  String debuggablePackage(String package) {
+    return '$package · debuggable';
+  }
+
+  @override
+  String get restart => 'Restart';
+
+  @override
+  String get allowed => 'Allowed';
+
+  @override
+  String get denied => 'Denied';
 
   @override
   String get launch => 'Launch';
@@ -423,6 +467,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String copying(String name) {
     return 'Copying $name…';
+  }
+
+  @override
+  String bytesValue(String value) {
+    return '$value B';
+  }
+
+  @override
+  String kilobytesValue(String value) {
+    return '$value KB';
   }
 
   @override
