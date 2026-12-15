@@ -51,6 +51,7 @@ Material 3.
   one on `PATH`.
 
 ## Development
+Compile yourself using the following commands:
 
 ```bash
 flutter pub get
@@ -58,27 +59,6 @@ flutter run -d macos   # or windows, linux
 flutter analyze --fatal-infos --fatal-warnings
 flutter test
 ```
-
-User-facing text lives in `lib/l10n/app_en.arb`. Engineering rules are in
-`CLAUDE.md`.
-
-Code is grouped by feature under `lib/features/`, each split into `domain`,
-`data` and `presentation`. All adb access goes through the `AdbClient`
-interface in `lib/core/adb/`, which tests replace with a fake.
-
-## Releases
-
-`.github/workflows/release.yml` builds macOS, Windows and Linux, each for arm64
-and x86_64. To publish a release, set `version` in `pubspec.yaml` (and in
-`lib/features/about/about_info.dart`), then push a matching tag:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-Running the workflow by hand from the Actions tab builds everything without
-publishing. The builds are not signed with a developer certificate.
 
 ## Device helper
 
@@ -122,22 +102,10 @@ arm64 (Google makes no platform-tools for it, and scrcpy no release); there the
 tools on the computer are used. Both programs keep their own licenses (Apache
 2.0 for scrcpy; the Android SDK License for platform-tools).
 
-## Platform notes
-
-- **Window size:** the minimum is 900 × 600, set separately in each native
-  runner (`MainFlutterWindow.swift`, `win32_window.cpp`, `my_application.cc`).
-- **Network:** Settings loads the author's picture from GitHub. Without a
-  connection, initials are shown instead. Downloading tools needs the network
-  (see above); nothing else does.
-- **macOS:** the App Sandbox is turned off in both entitlement files, because a
-  sandboxed app cannot run the user's `adb`. The app therefore cannot ship
-  through the Mac App Store in this form.
-- Windows and Linux builds have not been verified yet.
-
 ## AI use disclaimer
 This app was made using assistance provided by AI tools like Claude Code using models such as Sonnet 5.5 and Opus 5.5.
 
-## Not built yet
+## Future plans
 
 - Drag and drop for APKs and files.
 - Percentage progress for file transfers.
