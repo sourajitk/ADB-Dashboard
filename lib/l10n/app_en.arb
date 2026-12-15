@@ -448,6 +448,7 @@
   "useDetectedAdb": "Find automatically",
   "author": "Author",
   "portfolio": "Portfolio",
+  "sourceCode": "Source code",
   "appDescription": "Connect, inspect and control your Android devices from your computer.",
   "licenses": "Open source licenses",
   "copyLink": "Copy link",

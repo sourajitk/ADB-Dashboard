@@ -203,8 +203,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sourajit Karmakar'), findsOneWidget);
     await tester.tap(find.text('Portfolio'));
+    await tester.tap(find.text('Source code'));
     await tester.pump();
-    expect(links.opened, [Uri.parse('https://sourajitk.github.io')]);
+    expect(links.opened, [
+      Uri.parse('https://sourajitk.github.io'),
+      Uri.parse('https://github.com/sourajitk/ADB-Dashboard'),
+    ]);
     expect(find.text('sourajitk.github.io'), findsOneWidget);
     // Tests have no network, so the initials stand in for the picture.
     expect(find.text('SK'), findsOneWidget);

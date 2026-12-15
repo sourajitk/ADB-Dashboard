@@ -1654,6 +1654,12 @@ abstract class AppLocalizations {
   /// **'Portfolio'**
   String get portfolio;
 
+  /// No description provided for @sourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get sourceCode;
+
   /// No description provided for @appDescription.
   ///
   /// In en, this message translates to:

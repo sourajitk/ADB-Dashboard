@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/l10n.dart';
 import 'link_opener.dart';
+import 'open_link.dart';
 
 /// Who made the app, with their portfolio to open or copy.
 class AuthorCard extends StatelessWidget {
@@ -32,14 +33,6 @@ class AuthorCard extends StatelessWidget {
       word.characters.first.toUpperCase(),
   ].join();
 
-  Future<void> _open(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final message = context.l10n.linkFailed;
-    if (!await links.open(url) && messenger.mounted) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    }
-  }
-
   Future<void> _copy(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final message = context.l10n.linkCopied;
@@ -64,7 +57,7 @@ class AuthorCard extends StatelessWidget {
             onPressed: () => _copy(context),
           ),
           FilledButton.tonalIcon(
-            onPressed: () => _open(context),
+            onPressed: () => openLink(context, links, url),
             icon: const Icon(Icons.open_in_new),
             label: Text(context.l10n.portfolio),
           ),

@@ -6,6 +6,7 @@ import '../../shared/section_card.dart';
 import 'about_info.dart';
 import 'author_card.dart';
 import 'link_opener.dart';
+import 'open_link.dart';
 
 /// What the app is, who made it and where to find more.
 class AboutSection extends StatelessWidget {
@@ -40,13 +41,24 @@ class AboutSection extends StatelessWidget {
         children: [
           Text(l10n.appVersion(AboutInfo.version)),
           Text(l10n.appDescription),
-          OutlinedButton(
-            onPressed: () => showLicensePage(
-              context: context,
-              applicationName: l10n.appTitle,
-              applicationVersion: AboutInfo.version,
-            ),
-            child: Text(l10n.licenses),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: () => openLink(context, links, AboutInfo.source),
+                icon: const Icon(Icons.code),
+                label: Text(l10n.sourceCode),
+              ),
+              OutlinedButton(
+                onPressed: () => showLicensePage(
+                  context: context,
+                  applicationName: l10n.appTitle,
+                  applicationVersion: AboutInfo.version,
+                ),
+                child: Text(l10n.licenses),
+              ),
+            ],
           ),
         ],
       ),

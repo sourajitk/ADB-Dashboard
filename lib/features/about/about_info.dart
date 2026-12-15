@@ -7,6 +7,8 @@ abstract final class AboutInfo {
 
   static final Uri portfolio = Uri.https('sourajitk.github.io');
 
+  static final Uri source = Uri.https('github.com', '/sourajitk/ADB-Dashboard');
+
   /// The author's GitHub profile picture.
   static final Uri picture = Uri.parse(
     'https://avatars.githubusercontent.com/u/45220673'

@@ -864,6 +864,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolio => 'Portfolio';
 
   @override
+  String get sourceCode => 'Source code';
+
+  @override
   String get appDescription =>
       'Connect, inspect and control your Android devices from your computer.';
 
