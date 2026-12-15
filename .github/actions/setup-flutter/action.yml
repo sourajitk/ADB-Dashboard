@@ -1,0 +1,14 @@
+name: Set up Flutter
+description: Installs the pinned Flutter version on any runner, arm64 included.
+
+runs:
+  using: composite
+  steps:
+    # A clone picks the SDK for the runner's own CPU on every system.
+    - shell: bash
+      run: |
+        git clone --depth 1 --branch "$FLUTTER_VERSION" \
+          https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+    - shell: pwsh
+      run: flutter --version

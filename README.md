@@ -57,6 +57,20 @@ Code is grouped by feature under `lib/features/`, each split into `domain`,
 `data` and `presentation`. All adb access goes through the `AdbClient`
 interface in `lib/core/adb/`, which tests replace with a fake.
 
+## Releases
+
+`.github/workflows/release.yml` builds macOS, Windows and Linux, each for arm64
+and x86_64. To publish a release, set `version` in `pubspec.yaml` (and in
+`lib/features/about/about_info.dart`), then push a matching tag:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Running the workflow by hand from the Actions tab builds everything without
+publishing. The builds are not signed with a developer certificate.
+
 ## App icons
 
 adb cannot return icons. The app pushes `assets/icon_dumper.jar` to
