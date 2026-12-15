@@ -18,6 +18,10 @@ abstract final class AppDimensions {
 
   static const double searchWidth = 200;
 
+  /// Width of the passing messages at the bottom, which would otherwise
+  /// stretch across the whole window.
+  static const double messageWidth = 360;
+
   /// Space between the header, filters and content of a page.
   static const double pageGap = 16;
 }

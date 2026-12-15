@@ -140,4 +140,29 @@ void main() {
     expect(tester.getSize(chip('Debuggable')).width, width);
     await closeApp(tester);
   }, variant: _macOS);
+
+  testWidgets('a message stays small and clear of the rail', (tester) async {
+    // There is no system clipboard in tests.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => null,
+    );
+    await pumpApp(tester, size: const Size(900, 600));
+    await openPage(tester, 'Apps & files', section: 'Files');
+
+    await tester.tap(find.byTooltip('Copy path'));
+    await tester.pumpAndSettle();
+
+    final message = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(SnackBar),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(message.width, 360);
+    expect(message.left, greaterThan(tester.getRect(find.text('Batch')).right));
+    await closeApp(tester);
+  }, variant: _macOS);
 }

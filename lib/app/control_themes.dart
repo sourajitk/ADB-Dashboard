@@ -74,6 +74,7 @@ ThemeData _applySurfaces(ThemeData theme) => theme.copyWith(
   snackBarTheme: const SnackBarThemeData(
     shape: appShape,
     behavior: SnackBarBehavior.floating,
+    width: AppDimensions.messageWidth,
   ),
   tooltipTheme: _noPopups,
 );

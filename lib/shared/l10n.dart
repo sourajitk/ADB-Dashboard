@@ -28,6 +28,13 @@ Future<void> report(
   final error = await action;
   final message = error == null ? success : describeError(l10n, error);
   if (message != null && messenger.mounted) {
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    // A failure takes longer to read than "Done".
+    final seconds = error == null ? 2 : 6;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: Duration(seconds: seconds),
+      ),
+    );
   }
 }
