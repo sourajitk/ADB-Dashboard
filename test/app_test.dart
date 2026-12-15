@@ -1,0 +1,312 @@
+import 'package:adb_dashboard/core/adb/adb_client.dart';
+import 'package:adb_dashboard/features/about/about_info.dart';
+import 'package:adb_dashboard/features/pairing/presentation/pairing_dialog.dart';
+import 'package:adb_dashboard/features/pairing/presentation/qr_pane.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/app_harness.dart';
+
+void main() {
+  testWidgets('lists devices and explains an unauthorized one', (tester) async {
+    await pumpApp(tester);
+
+    expect(find.text('Test Phone'), findsOneWidget);
+    expect(find.text('Android 16 · API 36'), findsOneWidget);
+    expect(find.text('Unauthorized'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('How to fix'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('How to fix'));
+    await tester.pumpAndSettle();
+    expect(find.text('Approve this computer'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('looks for devices again on request', (tester) async {
+    var list = '';
+    await pumpApp(
+      tester,
+      respond: (command) => command == 'devices -l'
+          ? AdbOutput(stdout: list)
+          : respondWithFixtures(command),
+    );
+    expect(find.text('Test Phone'), findsNothing);
+
+    // Well within the three seconds between polls.
+    list = 'emulator-5554 device model:Test_Phone\n';
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Test Phone'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('offers to locate adb when it is missing', (tester) async {
+    await pumpApp(
+      tester,
+      respond: (_) => throw const AdbException(AdbFailure.notFound),
+    );
+
+    expect(find.text('ADB not found'), findsOneWidget);
+    expect(find.text('Locate adb'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('opens each per-device page', (tester) async {
+    await pumpApp(tester);
+
+    for (final (page, section, content) in [
+      ('Overview', null, 'Quick shell'),
+      ('Overview', null, 'Port forwarding'),
+      ('Apps & files', 'Apps', 'com.example.app'),
+      ('Apps & files', 'Files', 'Download'),
+      ('Monitor', 'Logcat', 'Waiting for log lines…'),
+      ('Monitor', 'Performance', 'Top processes'),
+      ('Batch', null, '1. Choose devices'),
+    ]) {
+      await openPage(tester, page, section: section);
+      expect(find.text(content), findsOneWidget, reason: '$page $section');
+    }
+    await closeApp(tester);
+  });
+
+  testWidgets('opens the overview from a device name', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Test Phone'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Quick shell'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('returns to the section last used on a page', (tester) async {
+    await pumpApp(tester);
+
+    await openPage(tester, 'Apps & files', section: 'Files');
+    await openPage(tester, 'Devices');
+    await openPage(tester, 'Apps & files');
+
+    expect(find.text('Download'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('opens the log from the overview', (tester) async {
+    await pumpApp(tester);
+    await openPage(tester, 'Monitor', section: 'Performance');
+    await openPage(tester, 'Overview');
+
+    await tester.ensureVisible(find.text('Open logcat'));
+    await tester.pump();
+    await tester.tap(find.text('Open logcat'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Minimum level'), findsWidgets);
+    await closeApp(tester);
+  });
+
+  testWidgets('updates the cards after a control changes', (tester) async {
+    var level = 50;
+    await pumpApp(
+      tester,
+      respond: (command) {
+        if (command.contains('uimode night yes')) {
+          level = 42;
+        }
+        return command.contains('dumpsys battery')
+            ? AdbOutput(stdout: '  level: $level\n')
+            : respondWithFixtures(command);
+      },
+    );
+    await openPage(tester, 'Overview');
+    expect(find.text('50%'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Dark theme'));
+    await tester.pump();
+    await tester.tap(find.text('Dark theme'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('42%'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('shows no popup while an icon button is hovered', (tester) async {
+    await pumpApp(tester);
+    await openPage(tester, 'Apps & files', section: 'Files');
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.byIcon(Icons.refresh)));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Refresh'), findsNothing);
+    // The button is still named for screen readers.
+    expect(find.byTooltip('Refresh'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('applies the theme chosen in settings', (tester) async {
+    await pumpApp(tester);
+    await openPage(tester, 'Settings');
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.text('Appearance'));
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(find.text('/sdk/platform-tools/adb'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('switches color scheme and OLED black', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await pumpApp(tester);
+    await openPage(tester, 'Settings');
+    ColorScheme colors() =>
+        Theme.of(tester.element(find.text('Appearance'))).colorScheme;
+    final before = colors().primary;
+
+    await tester.tap(find.text('Rose'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OLED black'));
+    await tester.pumpAndSettle();
+
+    expect(colors().primary, isNot(before));
+    expect(colors().surface, Colors.black);
+    await closeApp(tester);
+  });
+
+  testWidgets('shows the author and opens the portfolio', (tester) async {
+    final links = RecordingLinkOpener();
+    await pumpApp(tester, links: links);
+    await openPage(tester, 'Settings');
+
+    await tester.scrollUntilVisible(
+      find.text('Portfolio'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Sourajit Karmakar'), findsOneWidget);
+    await tester.tap(find.text('Portfolio'));
+    await tester.pump();
+    expect(links.opened, [Uri.parse('https://sourajitk.github.io')]);
+    expect(find.text('sourajitk.github.io'), findsOneWidget);
+    // Tests have no network, so the initials stand in for the picture.
+    expect(find.text('SK'), findsOneWidget);
+    final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
+    final picture = (avatar.foregroundImage! as ResizeImage).imageProvider;
+    expect((picture as NetworkImage).url, AboutInfo.picture.toString());
+    await closeApp(tester);
+  });
+
+  testWidgets('saves a command for batch use', (tester) async {
+    await pumpApp(tester);
+    await openPage(tester, 'Batch');
+
+    await tester.ensureVisible(find.text('New saved command'));
+    await tester.pump();
+    await tester.tap(find.text('New saved command'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Up');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Command'),
+      'uptime',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('uptime'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('shows the pairing dialog with its three methods', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Pair device'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Scan this code'), findsOneWidget);
+
+    await tester.tap(find.text('Pairing code'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Pair and connect'));
+    await tester.pump();
+    expect(find.text('Enter six digits.'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('centers the contents of the pairing dialog', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Pair device'));
+    await tester.pump(const Duration(milliseconds: 500));
+    final middle = tester.getCenter(find.byType(AlertDialog)).dx;
+
+    for (final finder in [
+      find.text('Pair a new device'),
+      find.byType(SegmentedButton<PairingMethod>),
+      find.byType(QrPane),
+    ]) {
+      expect(tester.getCenter(finder).dx, moreOrLessEquals(middle, epsilon: 1));
+    }
+    await closeApp(tester);
+  });
+
+  testWidgets('keeps the bottom of the pairing dialog compact', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Pair device'));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final pane = tester.getRect(find.byType(QrPane));
+    final note = tester.getRect(find.textContaining('same network'));
+    final close = tester.getRect(find.widgetWithText(TextButton, 'Close'));
+    final dialog = tester.getRect(
+      find
+          .descendant(of: find.byType(Dialog), matching: find.byType(Material))
+          .first,
+    );
+
+    expect(note.top - pane.bottom, lessThanOrEqualTo(16));
+    expect(close.top - note.bottom, lessThanOrEqualTo(8));
+    expect(dialog.bottom - close.bottom, lessThanOrEqualTo(12));
+    await closeApp(tester);
+  });
+
+  testWidgets('fits the minimum window in every page', (tester) async {
+    // The native runners stop the window from shrinking below this.
+    await pumpApp(tester, size: const Size(900, 600));
+
+    for (final (page, section) in [
+      ('Overview', null),
+      ('Apps & files', 'Apps'),
+      ('Apps & files', 'Files'),
+      ('Monitor', 'Logcat'),
+      ('Monitor', 'Performance'),
+      ('Batch', null),
+      ('Settings', null),
+      ('Devices', null),
+    ]) {
+      await openPage(tester, page, section: section);
+      expect(tester.takeException(), isNull, reason: '$page $section');
+    }
+    await tester.tap(find.text('Pair device'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull, reason: 'pairing dialog');
+    await closeApp(tester);
+  });
+}
