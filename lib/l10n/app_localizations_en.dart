@@ -325,11 +325,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairWorking => 'Working…';
 
   @override
-  String get pairConnected => 'Paired and connected.';
-
-  @override
   String get pairedOnly =>
       'Paired. Now use Connect by IP with the address shown on the Wireless debugging screen.';
+
+  @override
+  String get pairResultTitle => 'Device connected';
+
+  @override
+  String get pairPairedTitle => 'Paired';
+
+  @override
+  String get pairReadingDetails => 'Reading device details…';
+
+  @override
+  String get detailAndroid => 'Android';
+
+  @override
+  String get pairAnother => 'Pair another device';
+
+  @override
+  String get openOverview => 'Open overview';
 
   @override
   String get sameNetwork =>

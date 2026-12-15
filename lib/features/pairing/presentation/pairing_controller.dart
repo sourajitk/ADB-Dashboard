@@ -31,12 +31,30 @@ final class PairingController extends SafeChangeNotifier {
 
   PairingStatus _status = PairingStatus.idle;
   AdbException? _error;
+  String? _connectedAddress;
+  String? _pairedHost;
   Timer? _timer;
   bool _polling = false;
 
   PairingStatus get status => _status;
 
   AdbException? get error => _error;
+
+  /// The address the device is connected at, once [status] is
+  /// [PairingStatus.connected].
+  String? get connectedAddress => _connectedAddress;
+
+  /// The device's address once it has paired, whether or not it connected.
+  String? get pairedHost => _pairedHost;
+
+  /// Forgets the last outcome, to pair another device.
+  void reset() {
+    _status = PairingStatus.idle;
+    _error = null;
+    _connectedAddress = null;
+    _pairedHost = null;
+    notifyListeners();
+  }
 
   /// The payload Android's wireless debugging scanner understands.
   String get qrPayload => 'WIFI:T:ADB;S:$serviceName;P:$_password;;';
@@ -76,20 +94,25 @@ final class PairingController extends SafeChangeNotifier {
       _pair(address, code);
 
   Future<void> switchToWifi(String serial) => _run(() async {
-    await _repository.switchToWifi(serial);
+    final address = await _repository.switchToWifi(serial);
+    _connectedAddress = address;
+    _pairedHost = address.substring(0, address.lastIndexOf(':'));
     return PairingStatus.connected;
   });
 
   Future<void> _pair(String address, String code) => _run(() async {
     await _repository.pair(address, code);
     final host = address.substring(0, address.lastIndexOf(':'));
-    return await _connectTo(host)
-        ? PairingStatus.connected
-        : PairingStatus.pairedOnly;
+    _pairedHost = host;
+    _connectedAddress = await _connectTo(host);
+    return _connectedAddress == null
+        ? PairingStatus.pairedOnly
+        : PairingStatus.connected;
   });
 
   /// The connect port differs from the pairing port, so it is looked up.
-  Future<bool> _connectTo(String host) async {
+  /// Returns the address connected to, or null if there was none.
+  Future<String?> _connectTo(String host) async {
     for (var tries = 0; tries < 5 && !isDisposed; tries++) {
       try {
         final services = await _repository.services();
@@ -98,14 +121,14 @@ final class PairingController extends SafeChangeNotifier {
             .firstOrNull;
         if (service != null) {
           await _repository.connect(service.address);
-          return true;
+          return service.address;
         }
       } on AdbException {
         // Pairing already succeeded; retry, then report "paired only".
       }
       await Future<void>.delayed(pollInterval);
     }
-    return false;
+    return null;
   }
 
   Future<void> _run(Future<PairingStatus> Function() action) async {
@@ -114,6 +137,8 @@ final class PairingController extends SafeChangeNotifier {
     }
     _status = PairingStatus.working;
     _error = null;
+    _connectedAddress = null;
+    _pairedHost = null;
     notifyListeners();
     try {
       _status = await action();

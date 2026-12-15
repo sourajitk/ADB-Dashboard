@@ -58,7 +58,13 @@ class _HomeShellState extends State<HomeShell> {
     super.dispose();
   }
 
-  void _pair() => showPairingDialog(context, _devices, widget.services);
+  /// Opens the Overview of the device that connected, if the user asks to.
+  Future<void> _pair() async {
+    final device = await showPairingDialog(context, _devices, widget.services);
+    if (device != null && mounted) {
+      _openDevice(device);
+    }
+  }
 
   /// Shows the guide on the first launch only, even if it is closed by
   /// quitting.
@@ -77,14 +83,14 @@ class _HomeShellState extends State<HomeShell> {
     setState(() => _isWelcoming = false);
     _devices.start();
     if (pair) {
-      _pair();
+      await _pair();
     }
   }
 
   Future<void> _showGuide() async {
     final pair = await showPairingGuide(context, widget.services.tools);
     if (pair && mounted) {
-      _pair();
+      await _pair();
     }
   }
 

@@ -3,24 +3,28 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/l10n.dart';
+import '../../devices/domain/device.dart';
 import '../../devices/presentation/devices_controller.dart';
 import 'code_form.dart';
 import 'pairing_controller.dart';
+import 'pairing_result.dart';
 import 'qr_pane.dart';
 import 'usb_pane.dart';
 
 enum PairingMethod { qr, code, usb }
 
-Future<void> showPairingDialog(
+/// Resolves to the device the user chose to open after it connected, or null.
+Future<Device?> showPairingDialog(
   BuildContext context,
   DevicesController devices,
   AppServices services,
 ) async {
-  await showDialog<void>(
+  final device = await showDialog<Device>(
     context: context,
     builder: (context) => PairingDialog(devices: devices, services: services),
   );
   await devices.refresh();
+  return device;
 }
 
 class PairingDialog extends StatefulWidget {
@@ -53,6 +57,14 @@ class _PairingDialogState extends State<PairingDialog> {
     super.dispose();
   }
 
+  /// Back to the method pages, to pair another device.
+  void _pairAnother() {
+    _pairing.reset();
+    if (_method == PairingMethod.qr) {
+      _pairing.startQr();
+    }
+  }
+
   void _choose(PairingMethod method) {
     setState(() => _method = method);
     if (method == PairingMethod.qr) {
@@ -62,15 +74,13 @@ class _PairingDialogState extends State<PairingDialog> {
     }
   }
 
+  bool get _hasOutcome =>
+      _pairing.status == PairingStatus.connected ||
+      _pairing.status == PairingStatus.pairedOnly;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    ButtonSegment<PairingMethod> segment(
-      PairingMethod value,
-      String label,
-      IconData icon,
-    ) => ButtonSegment(value: value, label: Text(label), icon: Icon(icon));
-
     return AlertDialog(
       title: Text(l10n.pairTitle, textAlign: TextAlign.center),
       scrollable: true,
@@ -78,21 +88,16 @@ class _PairingDialogState extends State<PairingDialog> {
       actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
       content: SizedBox(
         width: 600,
-        child: Column(
-          spacing: 16,
-          children: [
-            SegmentedButton<PairingMethod>(
-              segments: [
-                segment(PairingMethod.qr, l10n.methodQr, Icons.qr_code_2),
-                segment(PairingMethod.code, l10n.methodCode, Icons.pin),
-                segment(PairingMethod.usb, l10n.methodUsb, Icons.usb),
-              ],
-              selected: {_method},
-              onSelectionChanged: (selection) => _choose(selection.single),
-            ),
-            _buildPane(),
-            _PairingFooter(pairing: _pairing),
-          ],
+        child: ListenableBuilder(
+          listenable: _pairing,
+          builder: (context, _) => _hasOutcome
+              ? PairingResult(
+                  pairing: _pairing,
+                  devices: widget.devices,
+                  onPairAnother: _pairAnother,
+                  onOpen: (device) => Navigator.pop(context, device),
+                )
+              : _buildMethods(context),
         ),
       ),
       actions: [
@@ -100,6 +105,32 @@ class _PairingDialogState extends State<PairingDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.close),
         ),
+      ],
+    );
+  }
+
+  Widget _buildMethods(BuildContext context) {
+    final l10n = context.l10n;
+    ButtonSegment<PairingMethod> segment(
+      PairingMethod value,
+      String label,
+      IconData icon,
+    ) => ButtonSegment(value: value, label: Text(label), icon: Icon(icon));
+
+    return Column(
+      spacing: 16,
+      children: [
+        SegmentedButton<PairingMethod>(
+          segments: [
+            segment(PairingMethod.qr, l10n.methodQr, Icons.qr_code_2),
+            segment(PairingMethod.code, l10n.methodCode, Icons.pin),
+            segment(PairingMethod.usb, l10n.methodUsb, Icons.usb),
+          ],
+          selected: {_method},
+          onSelectionChanged: (selection) => _choose(selection.single),
+        ),
+        _buildPane(),
+        _PairingFooter(pairing: _pairing),
       ],
     );
   }
@@ -123,8 +154,7 @@ class _PairingFooter extends StatelessWidget {
   String? _status(AppLocalizations l10n) => switch (pairing.status) {
     PairingStatus.idle => null,
     PairingStatus.working => l10n.pairWorking,
-    PairingStatus.connected => l10n.pairConnected,
-    PairingStatus.pairedOnly => l10n.pairedOnly,
+    PairingStatus.connected || PairingStatus.pairedOnly => null,
     PairingStatus.failed => switch (pairing.error) {
       final error? => describeError(l10n, error),
       null => l10n.errorCommandUnknown,

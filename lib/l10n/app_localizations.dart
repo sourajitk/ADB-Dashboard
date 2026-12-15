@@ -682,17 +682,47 @@ abstract class AppLocalizations {
   /// **'Working…'**
   String get pairWorking;
 
-  /// No description provided for @pairConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Paired and connected.'**
-  String get pairConnected;
-
   /// No description provided for @pairedOnly.
   ///
   /// In en, this message translates to:
   /// **'Paired. Now use Connect by IP with the address shown on the Wireless debugging screen.'**
   String get pairedOnly;
+
+  /// No description provided for @pairResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device connected'**
+  String get pairResultTitle;
+
+  /// No description provided for @pairPairedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired'**
+  String get pairPairedTitle;
+
+  /// No description provided for @pairReadingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading device details…'**
+  String get pairReadingDetails;
+
+  /// No description provided for @detailAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get detailAndroid;
+
+  /// No description provided for @pairAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair another device'**
+  String get pairAnother;
+
+  /// No description provided for @openOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Open overview'**
+  String get openOverview;
 
   /// No description provided for @sameNetwork.
   ///

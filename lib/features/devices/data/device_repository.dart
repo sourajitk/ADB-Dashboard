@@ -43,8 +43,9 @@ final class DeviceRepository {
     }
   }
 
-  /// Moves a USB device to adb over Wi-Fi on port 5555.
-  Future<void> switchToWifi(String serial) async {
+  /// Moves a USB device to adb over Wi-Fi on port 5555 and returns the
+  /// address it is now connected at.
+  Future<String> switchToWifi(String serial) async {
     final addresses = await _adb.shell(serial, 'ip -f inet addr show wlan0');
     final ip = RegExp(r'inet (\d+\.\d+\.\d+\.\d+)').firstMatch(addresses)?[1];
     if (ip == null) {
@@ -54,6 +55,7 @@ final class DeviceRepository {
     // adbd restarts after `tcpip`; give it a moment before connecting.
     await Future<void>.delayed(const Duration(seconds: 2));
     await connect('$ip:5555');
+    return '$ip:5555';
   }
 
   /// Restarts the device normally, which also takes it out of recovery.
