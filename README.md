@@ -60,29 +60,6 @@ flutter analyze --fatal-infos --fatal-warnings
 flutter test
 ```
 
-## Device helper
-
-adb cannot return app names, icons or sizes. The app pushes
-`assets/app_helper.jar` to `/data/local/tmp`, runs it there to read them, and
-removes it. It only reads. Icons are cached in the user's cache folder, keyed
-by Android build, package and version code; **Settings** can clear them.
-
-The jar is committed, so building the app needs no Android SDK. After changing
-`tool/app_helper/AppHelper.java`, rebuild it (needs a JDK):
-
-```bash
-ANDROID_HOME=~/Library/Android/sdk ./tool/build_app_helper.sh
-```
-
-## App icon
-
-The source is `tool/app_icon/app_icon.svg`. After changing it, redraw the files
-for all three platforms on a Mac:
-
-```bash
-swift tool/app_icon/make_icons.swift
-```
-
 ## Downloaded tools
 
 Nothing is downloaded until you ask for it, and the app never checks for

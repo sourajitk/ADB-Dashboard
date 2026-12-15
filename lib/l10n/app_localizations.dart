@@ -2095,7 +2095,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolsIntro.
   ///
   /// In en, this message translates to:
-  /// **'ADB is needed to communicate with your Android device. Scrcpy is needed to allow screen mirroring to work. Download them here.'**
+  /// **'Android Debugging Bridge (ADB) is needed to communicate with your Android device. Scrcpy is needed to allow screen mirroring to work. Download them here.'**
   String get toolsIntro;
 
   /// No description provided for @toolAdbName.
@@ -2209,7 +2209,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolsSources.
   ///
   /// In en, this message translates to:
-  /// **'Downloads Android Debugging Bridge and Scrcpy from Google and GitHub respectively. '**
+  /// **'Downloads Android Debugging Bridge (ADB) and Scrcpy from Google and GitHub respectively. '**
   String get toolsSources;
 
   /// No description provided for @toolsFolder.

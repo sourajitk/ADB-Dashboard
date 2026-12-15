@@ -1137,7 +1137,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolsIntro =>
-      'ADB is needed to communicate with your Android device. Scrcpy is needed to allow screen mirroring to work. Download them here.';
+      'Android Debugging Bridge (ADB) is needed to communicate with your Android device. Scrcpy is needed to allow screen mirroring to work. Download them here.';
 
   @override
   String get toolAdbName => 'adb';
@@ -1201,7 +1201,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolsSources =>
-      'Downloads Android Debugging Bridge and Scrcpy from Google and GitHub respectively. ';
+      'Downloads Android Debugging Bridge (ADB) and Scrcpy from Google and GitHub respectively. ';
 
   @override
   String toolsFolder(String folder) {
