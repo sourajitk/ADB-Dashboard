@@ -470,6 +470,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String copyingOfMany(String name, int index, int count) {
+    return 'Copying $name ($index of $count)…';
+  }
+
+  @override
+  String copiedOfTotal(String copied, String total) {
+    return '$copied of $total';
+  }
+
+  @override
+  String transferStats(String amount, String speed) {
+    return '$amount · $speed';
+  }
+
+  @override
+  String perSecond(String size) {
+    return '$size/s';
+  }
+
+  @override
   String bytesValue(String value) {
     return '$value B';
   }

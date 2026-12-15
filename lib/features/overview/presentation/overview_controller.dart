@@ -1,6 +1,7 @@
 import '../../../core/adb/adb_client.dart';
 import '../../../core/adb/attempt.dart';
 import '../../../core/safe_change_notifier.dart';
+import '../../../core/transfer.dart';
 import '../../apps/data/app_repository.dart';
 import '../../files/data/file_repository.dart';
 import '../data/device_info_repository.dart';
@@ -31,6 +32,7 @@ final class OverviewController extends SafeChangeNotifier {
   List<ShellEntry> _history = const [];
   bool _isLoading = false;
   bool _isBusy = false;
+  Transfer? _transfer;
 
   DeviceInfo? get info => _info;
   AdbException? get error => _error;
@@ -39,6 +41,9 @@ final class OverviewController extends SafeChangeNotifier {
   List<ShellEntry> get history => _history;
   bool get isLoading => _isLoading;
   bool get isBusy => _isBusy;
+
+  /// The file being sent, or null when none is.
+  Transfer? get transfer => _transfer;
 
   Future<void> load() async {
     _isLoading = true;
@@ -63,8 +68,24 @@ final class OverviewController extends SafeChangeNotifier {
   Future<AdbException?> install(String apkPath) =>
       _act(() => _apps.install(serial, apkPath));
 
-  Future<AdbException?> upload(String localPath) =>
-      _act(() => _files.push(serial, localPath, uploadFolder));
+  Future<AdbException?> upload(String localPath) async {
+    final sending = Transfer(localPath.split(RegExp(r'[/\\]')).last);
+    _transfer = sending;
+    final error = await _act(
+      () => _files.push(
+        serial,
+        localPath,
+        uploadFolder,
+        onProgress: (stats) {
+          _transfer = sending.withStats(stats);
+          notifyListeners();
+        },
+      ),
+    );
+    _transfer = null;
+    notifyListeners();
+    return error;
+  }
 
   Future<AdbException?> runCommand(String command) => _act(() async {
     final output = await _device.runCommand(serial, command);

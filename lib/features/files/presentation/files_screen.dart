@@ -5,6 +5,7 @@ import '../../../app/services.dart';
 import '../../../shared/dialogs.dart';
 import '../../../shared/l10n.dart';
 import '../../../shared/page_layout.dart';
+import '../../../shared/transfer_status.dart';
 import '../domain/remote_entry.dart';
 import 'file_tile.dart';
 import 'files_controller.dart';
@@ -95,9 +96,15 @@ class _FilesScreenState extends State<FilesScreen> {
             ],
           ),
           _PathBar(files: _files),
-          if (_files.isLoading || isCopying) const LinearProgressIndicator(),
-          if (_files.transfer case final name?) Text(l10n.copying(name)),
+          if (_files.isLoading) const LinearProgressIndicator(),
           Expanded(child: _buildEntries()),
+          if (_files.transfer case final transfer?)
+            Card.filled(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: TransferStatus(transfer: transfer),
+              ),
+            ),
         ],
       );
     },

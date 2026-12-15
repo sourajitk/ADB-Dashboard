@@ -218,6 +218,50 @@
       }
     }
   },
+  "copyingOfMany": "Copying {name} ({index} of {count})…",
+  "@copyingOfMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "copiedOfTotal": "{copied} of {total}",
+  "@copiedOfTotal": {
+    "placeholders": {
+      "copied": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "transferStats": "{amount} · {speed}",
+  "@transferStats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "perSecond": "{size}/s",
+  "@perSecond": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "bytesValue": "{value} B",
   "@bytesValue": {
     "placeholders": {

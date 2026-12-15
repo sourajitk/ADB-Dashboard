@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../shared/file_dialogs.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/section_card.dart';
+import '../../../../shared/transfer_status.dart';
 import '../overview_controller.dart';
 
 class TransferCard extends StatelessWidget {
@@ -64,6 +65,8 @@ class TransferCard extends StatelessWidget {
               ),
             ],
           ),
+          if (overview.transfer case final transfer?)
+            TransferStatus(transfer: transfer),
         ],
       ),
     );

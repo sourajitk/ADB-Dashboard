@@ -922,6 +922,30 @@ abstract class AppLocalizations {
   /// **'Copying {name}…'**
   String copying(String name);
 
+  /// No description provided for @copyingOfMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying {name} ({index} of {count})…'**
+  String copyingOfMany(String name, int index, int count);
+
+  /// No description provided for @copiedOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{copied} of {total}'**
+  String copiedOfTotal(String copied, String total);
+
+  /// No description provided for @transferStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {speed}'**
+  String transferStats(String amount, String speed);
+
+  /// No description provided for @perSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'{size}/s'**
+  String perSecond(String size);
+
   /// No description provided for @bytesValue.
   ///
   /// In en, this message translates to:

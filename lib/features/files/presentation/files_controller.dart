@@ -1,6 +1,7 @@
 import '../../../core/adb/adb_client.dart';
 import '../../../core/adb/attempt.dart';
 import '../../../core/safe_change_notifier.dart';
+import '../../../core/transfer.dart';
 import '../data/file_repository.dart';
 import '../domain/remote_entry.dart';
 
@@ -17,7 +18,7 @@ final class FilesController extends SafeChangeNotifier {
   List<RemoteEntry> _entries = const [];
   AdbException? _error;
   bool _isLoading = false;
-  String? _transfer;
+  Transfer? _transfer;
   int _request = 0;
 
   String get path => _path;
@@ -25,8 +26,8 @@ final class FilesController extends SafeChangeNotifier {
   AdbException? get error => _error;
   bool get isLoading => _isLoading;
 
-  /// Name of the file being copied, or null when idle.
-  String? get transfer => _transfer;
+  /// The copy that is running, or null when idle.
+  Transfer? get transfer => _transfer;
 
   Future<void> open(String path) async {
     final request = ++_request;
@@ -56,22 +57,28 @@ final class FilesController extends SafeChangeNotifier {
 
   Future<AdbException?> pull(RemoteEntry entry, String localDirectory) =>
       _transferring(
-        entry.name,
-        () => _repository.pull(
+        Transfer(entry.name),
+        (onProgress) => _repository.pull(
           serial,
           joinRemote(_path, entry.name),
           localDirectory,
+          onProgress: onProgress,
         ),
       );
 
   Future<AdbException?> push(List<String> localPaths) async {
     final destination = _path;
     AdbException? failure;
-    for (final local in localPaths) {
+    for (final (index, local) in localPaths.indexed) {
       final name = local.split(RegExp(r'[/\\]')).last;
       failure = await _transferring(
-        name,
-        () => _repository.push(serial, local, destination),
+        Transfer(name, index: index + 1, count: localPaths.length),
+        (onProgress) => _repository.push(
+          serial,
+          local,
+          destination,
+          onProgress: onProgress,
+        ),
       );
       if (failure != null) {
         break;
@@ -94,12 +101,17 @@ final class FilesController extends SafeChangeNotifier {
   }
 
   Future<AdbException?> _transferring(
-    String name,
-    Future<void> Function() action,
+    Transfer transfer,
+    Future<void> Function(CopyListener onProgress) action,
   ) async {
-    _transfer = name;
+    _transfer = transfer;
     notifyListeners();
-    final error = await attempt(action);
+    final error = await attempt(
+      () => action((stats) {
+        _transfer = transfer.withStats(stats);
+        notifyListeners();
+      }),
+    );
     _transfer = null;
     notifyListeners();
     return error;
