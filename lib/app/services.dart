@@ -1,0 +1,60 @@
+import '../core/adb/adb_client.dart';
+import '../core/adb/command_log.dart';
+import '../features/about/link_opener.dart';
+import '../features/apps/data/app_repository.dart';
+import '../features/apps/data/icon_cache.dart';
+import '../features/apps/data/icon_repository.dart';
+import '../features/batch/data/saved_command_store.dart';
+import '../features/controls/data/controls_repository.dart';
+import '../features/devices/data/device_repository.dart';
+import '../features/files/data/file_repository.dart';
+import '../features/overview/data/device_info_repository.dart';
+import '../features/overview/data/screen_mirror.dart';
+import '../features/overview/presentation/screen_recorder.dart';
+import '../features/performance/data/performance_repository.dart';
+import '../features/settings/presentation/app_settings.dart';
+import '../shared/file_dialogs.dart';
+
+/// The objects the screens depend on, assembled once at startup.
+final class AppServices {
+  AppServices({
+    required this.adb,
+    required this.commandLog,
+    required this.dialogs,
+    required this.settings,
+    required this.links,
+    required IconCache iconCache,
+    required Future<String> Function() iconHelper,
+    required this.mirror,
+    required this.savedCommands,
+  }) : devices = DeviceRepository(adb),
+       apps = AppRepository(adb),
+       icons = AppIconRepository(adb, iconCache, iconHelper),
+       files = FileRepository(adb),
+       deviceInfo = DeviceInfoRepository(adb),
+       controls = ControlsRepository(adb),
+       performance = PerformanceRepository(adb) {
+    recorder = ScreenRecorder(deviceInfo);
+  }
+
+  final AdbClient adb;
+  final CommandLog commandLog;
+  final FileDialogs dialogs;
+
+  final AppSettings settings;
+  final LinkOpener links;
+
+  final ScreenMirror mirror;
+  final SavedCommandStore savedCommands;
+
+  final DeviceRepository devices;
+  final AppRepository apps;
+  final AppIconRepository icons;
+  final FileRepository files;
+  final DeviceInfoRepository deviceInfo;
+  final ControlsRepository controls;
+  final PerformanceRepository performance;
+
+  /// Lives as long as the app, so recordings survive page changes.
+  late final ScreenRecorder recorder;
+}
