@@ -1,0 +1,37 @@
+/// One item in a directory on the device.
+final class RemoteEntry {
+  const RemoteEntry({
+    required this.name,
+    required this.permissions,
+    required this.size,
+    required this.modified,
+  });
+
+  final String name;
+
+  /// As printed by `ls -l`, for example `drwxrwx---`.
+  final String permissions;
+  final int size;
+
+  /// `yyyy-MM-dd HH:mm` in the device's time zone.
+  final String modified;
+
+  bool get isDirectory => permissions.startsWith('d');
+
+  bool get isLink => permissions.startsWith('l');
+
+  /// Links are offered for browsing because they often point to folders.
+  bool get isBrowsable => isDirectory || isLink;
+}
+
+String joinRemote(String directory, String name) =>
+    directory == '/' ? '/$name' : '$directory/$name';
+
+String parentOfRemote(String path) {
+  final cut = path.lastIndexOf('/');
+  return cut <= 0 ? '/' : path.substring(0, cut);
+}
+
+/// Whether [name] can be used for a new file or folder.
+bool isValidRemoteName(String name) =>
+    name.isNotEmpty && name != '.' && name != '..' && !name.contains('/');
