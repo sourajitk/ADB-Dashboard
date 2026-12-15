@@ -1,0 +1,477 @@
+{
+  "@@locale": "en",
+  "appTitle": "ADB Dashboard",
+  "navDevices": "Devices",
+  "navApps": "Apps",
+  "navFiles": "Files",
+  "navAppsAndFiles": "Apps & files",
+  "navMonitor": "Monitor",
+  "navLogcat": "Logcat",
+  "cancel": "Cancel",
+  "close": "Close",
+  "done": "Done",
+  "retry": "Try again",
+  "refresh": "Refresh",
+  "remove": "Delete",
+  "errorAdbNotFound": "adb could not be started.",
+  "errorTimedOut": "adb took too long to answer.",
+  "errorCommand": "adb reported a problem: {detail}",
+  "@errorCommand": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errorCommandUnknown": "adb reported a problem.",
+  "searchDevices": "Search devices",
+  "connectByIp": "Connect by IP",
+  "pairDevice": "Pair device",
+  "filterAll": "All",
+  "filterWifi": "Wi-Fi",
+  "filterUsb": "USB",
+  "filterEmulators": "Emulators",
+  "restartServer": "Restart server",
+  "columnDevice": "Device",
+  "columnSerial": "Serial number",
+  "copySerial": "Copy serial number",
+  "serialCopied": "Serial number copied.",
+  "columnLink": "Link",
+  "columnStatus": "Status",
+  "columnAction": "Action",
+  "linkEmulator": "Local",
+  "statusOnline": "Online",
+  "statusUnauthorized": "Unauthorized",
+  "statusOffline": "Offline",
+  "statusNoPermissions": "No permissions",
+  "statusOther": "Not ready",
+  "androidVersion": "Android {version} · API {api}",
+  "@androidVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "api": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnect": "Disconnect",
+  "goWireless": "Go wireless",
+  "howToFix": "How to fix",
+  "reconnect": "Reconnect",
+  "nearbyTitle": "Nearby on this network",
+  "readyToConnect": "Ready to connect",
+  "waitingToPair": "Waiting to pair",
+  "connect": "Connect",
+  "pair": "Pair",
+  "lastCommand": "Last command",
+  "noDevicesTitle": "No devices yet",
+  "noDevicesBody": "Plug in over USB, or pair wirelessly. Developer options must be turned on first.",
+  "noMatches": "No devices match.",
+  "adbMissingTitle": "ADB not found",
+  "adbMissingBody": "Install Android platform-tools, or point to the adb program on this computer.",
+  "locateAdb": "Locate adb",
+  "fixUnauthorizedTitle": "Approve this computer",
+  "fixUnauthorizedBody": "Unlock the phone and tap Allow on the USB debugging prompt. No prompt? Revoke USB debugging authorizations in Developer options, then plug in again.",
+  "fixOfflineTitle": "Device stopped responding",
+  "fixOfflineBody": "Unlock the device, check the cable or network, then plug in or pair again.",
+  "fixPermissionsTitle": "USB access is blocked",
+  "fixPermissionsBody": "On Linux, add udev rules for Android devices and add your user to the plugdev group, then plug in again.",
+  "fixOtherTitle": "Device is not ready",
+  "fixOtherBody": "The device may be in recovery or bootloader mode. Restart it normally.",
+  "addressLabel": "Address",
+  "addressHint": "192.168.1.20:5555",
+  "addressInvalid": "Enter a host, optionally followed by a port.",
+  "pairTitle": "Pair a new device",
+  "methodQr": "QR code",
+  "methodCode": "Pairing code",
+  "methodUsb": "USB to Wi-Fi",
+  "qrSemantics": "Pairing QR code",
+  "qrStep1": "Open Developer options on the phone",
+  "qrStep2": "Turn on Wireless debugging",
+  "qrStep3": "Tap “Pair device with QR code”",
+  "qrStep4": "Scan this code",
+  "qrWaiting": "Waiting for the phone to scan…",
+  "codeHelp": "On the phone, tap “Pair device with pairing code”, then copy what it shows.",
+  "ipLabel": "IP address",
+  "portLabel": "Pairing port",
+  "codeLabel": "Six-digit code",
+  "ipInvalid": "Enter a valid address.",
+  "portInvalid": "Enter a valid port.",
+  "codeInvalid": "Enter six digits.",
+  "pairAndConnect": "Pair and connect",
+  "usbHelp": "For Android 10 and older, which has no Wireless debugging. Plug in over USB and accept the debugging prompt first.",
+  "usbNone": "No USB device is connected.",
+  "switchDevice": "Switch {name} to Wi-Fi",
+  "@switchDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairWorking": "Working…",
+  "pairConnected": "Paired and connected.",
+  "pairedOnly": "Paired. Now use Connect by IP with the address shown on the Wireless debugging screen.",
+  "sameNetwork": "Both devices must be on the same network. Guest Wi-Fi often blocks discovery.",
+  "deviceLabel": "Device",
+  "noDeviceTitle": "No device connected",
+  "noDeviceBody": "Connect or pair a device to use this page.",
+  "userApps": "User apps",
+  "systemApps": "System",
+  "searchApps": "Search by package name",
+  "installApk": "Install APK",
+  "appVersionCode": "Version code {code}",
+  "@appVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "noApps": "No apps found.",
+  "selectApp": "Select an app to see its details.",
+  "debuggable": "Debuggable",
+  "versionName": "Version {version}",
+  "@versionName": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "launch": "Launch",
+  "forceStop": "Force stop",
+  "clearData": "Clear data",
+  "saveApk": "Save APK",
+  "uninstall": "Uninstall",
+  "permissions": "Permissions",
+  "noPermissions": "This app has no runtime permissions.",
+  "deepLink": "Test a deep link",
+  "deepLinkHint": "example://product/42",
+  "openOnDevice": "Open on device",
+  "clearDataTitle": "Clear data for {name}?",
+  "@clearDataTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clearDataBody": "This permanently removes the app's accounts, settings and files from the device.",
+  "uninstallTitle": "Uninstall {name}?",
+  "@uninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "uninstallBody": "The app and its data are removed from the device.",
+  "actionDone": "Done.",
+  "upFolder": "Up one folder",
+  "newFolder": "New folder",
+  "folderName": "Folder name",
+  "nameInvalid": "Names cannot be empty or contain “/”.",
+  "create": "Create",
+  "upload": "Upload",
+  "download": "Download {name}",
+  "@download": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreFor": "More for {name}",
+  "@moreFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyFolder": "This folder is empty.",
+  "copying": "Copying {name}…",
+  "@copying": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTitle": "Delete {name}?",
+  "@deleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBody": "It is permanently removed from the device. Folders are deleted with everything inside.",
+  "searchLog": "Filter by tag or message",
+  "minLevel": "Minimum level",
+  "levelVerbose": "Verbose",
+  "levelDebug": "Debug",
+  "levelInfo": "Info",
+  "levelWarning": "Warning",
+  "levelError": "Error",
+  "levelFatal": "Fatal",
+  "pause": "Pause",
+  "resume": "Resume",
+  "clearLog": "Clear view",
+  "logEnded": "The log stream ended.",
+  "logEmpty": "Waiting for log lines…",
+  "logDetails": "Log entry",
+  "navOverview": "Overview",
+  "navControls": "Controls",
+  "navPerformance": "Performance",
+  "navBatch": "Batch",
+  "mirrorScreen": "Mirror screen",
+  "screenshot": "Screenshot",
+  "recordScreen": "Record",
+  "stopRecording": "Stop recording",
+  "reboot": "Reboot",
+  "scrcpyMissing": "Mirroring needs scrcpy. Install it, then try again.",
+  "screenshotSaved": "Screenshot saved.",
+  "recordingSaved": "Recording saved.",
+  "rebootBody": "Unsaved work in open apps is lost.",
+  "batteryTitle": "Battery",
+  "charging": "Charging",
+  "notCharging": "Not charging",
+  "storageTitle": "Storage",
+  "ramTitle": "RAM",
+  "androidTitle": "Android",
+  "unknownValue": "Unknown",
+  "filesCardTitle": "Install or send a file",
+  "filesCardBody": "Files are copied to the Download folder on the device.",
+  "sendFile": "Send file",
+  "fileSent": "File sent.",
+  "quickShell": "Quick shell",
+  "shellHint": "Type a command, for example: getprop",
+  "runCommand": "Run command",
+  "shellEmpty": "Output appears here.",
+  "recentLog": "Recent log",
+  "openLogcat": "Open logcat",
+  "screenInput": "Screen and input",
+  "settingDarkTheme": "Dark theme",
+  "settingLayoutBounds": "Show layout bounds",
+  "settingShowTaps": "Show taps",
+  "settingStayAwake": "Stay awake while charging",
+  "settingNoAnimations": "Turn off animations",
+  "settingBatterySaver": "Battery saver",
+  "simulate": "Simulate",
+  "resolutionLabel": "Resolution",
+  "resolutionInvalid": "Use width x height, such as 1080x2400.",
+  "densityLabel": "Density (dpi)",
+  "densityInvalid": "Enter 72 to 1000.",
+  "apply": "Apply",
+  "reset": "Reset",
+  "unplugged": "Unplugged",
+  "applyBattery": "Apply fake level",
+  "restoreBattery": "Restore real battery",
+  "portForwarding": "Port forwarding",
+  "addRule": "Add rule",
+  "directionLabel": "Direction",
+  "toDevice": "Computer → device",
+  "toComputer": "Device → computer",
+  "fromLabel": "From",
+  "toLabel": "To",
+  "socketHint": "tcp:8081",
+  "socketInvalid": "Use a form such as tcp:8081.",
+  "add": "Add",
+  "noRules": "No port rules.",
+  "cpuTitle": "CPU",
+  "memoryTitle": "App memory",
+  "fpsTitle": "Frames per second",
+  "noForegroundApp": "No app is on screen.",
+  "now": "now",
+  "noData": "No data",
+  "showTable": "Show table",
+  "showCharts": "Show charts",
+  "columnTime": "Time",
+  "topProcesses": "Top processes",
+  "columnProcess": "Process",
+  "columnPid": "PID",
+  "columnMemory": "Memory",
+  "chooseDevices": "1. Choose devices",
+  "chooseAction": "2. Choose action",
+  "actionInstall": "Install APK",
+  "chooseApk": "Choose APK",
+  "commandLabel": "Command",
+  "savedCommands": "Saved commands",
+  "newSavedCommand": "New saved command",
+  "commandName": "Name",
+  "fieldRequired": "This field is required.",
+  "noSavedCommands": "No saved commands yet.",
+  "save": "Save",
+  "results": "Results",
+  "resultRunning": "Running",
+  "resultSucceeded": "Done",
+  "resultFailed": "Failed",
+  "viewLog": "View log",
+  "columnResult": "Result",
+  "noOutput": "No output.",
+  "rebootManyTitle": "Reboot the selected devices?",
+  "rebootTitle": "Reboot {name}?",
+  "@rebootTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ranCommand": "Ran: {command}",
+  "@ranCommand": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "percentValue": "{value}%",
+  "@percentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "celsiusValue": "{value} °C",
+  "@celsiusValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gigabytesValue": "{value} GB",
+  "@gigabytesValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "megabytesValue": "{value} MB",
+  "@megabytesValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "totalGigabytes": "of {value} GB",
+  "@totalGigabytes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "apiAbi": "API {api} · {abi}",
+  "@apiAbi": {
+    "placeholders": {
+      "api": {
+        "type": "String"
+      },
+      "abi": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryLevelLabel": "Fake battery level: {level}%",
+  "@batteryLevelLabel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "removeRuleFor": "Remove rule from {from}",
+  "@removeRuleFor": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "removeCommandFor": "Delete command {name}",
+  "@removeCommandFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "runCommandFor": "Run {name}",
+  "@runCommandFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "measuringApp": "Measuring {package}",
+  "@measuringApp": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "secondsAgo": "{seconds} s ago",
+  "@secondsAgo": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "runOnDevices": "{count, plural, =0{Run on no devices} =1{Run on 1 device} other{Run on {count} devices}}",
+  "@runOnDevices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navSettings": "Settings",
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "adbProgram": "ADB program",
+  "adbChosen": "Chosen by you.",
+  "adbDetected": "Found automatically.",
+  "useDetectedAdb": "Find automatically",
+  "author": "Author",
+  "portfolio": "Portfolio",
+  "appDescription": "Connect, inspect and control your Android devices from your computer.",
+  "licenses": "Open source licenses",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied.",
+  "linkFailed": "The link could not be opened. Copy it instead.",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "oledBlack": "OLED black",
+  "oledBlackHelp": "Pure black backgrounds in the dark theme.",
+  "paletteOcean": "Ocean",
+  "paletteLavender": "Lavender",
+  "paletteRose": "Rose",
+  "paletteCoral": "Coral",
+  "paletteAmber": "Amber",
+  "paletteTeal": "Teal",
+  "appIcons": "App icons",
+  "iconCacheHelp": "Icons are copied from devices and kept on this computer, so that they load quickly.",
+  "clearIconCache": "Clear icon cache",
+  "iconCacheCleared": "Icon cache cleared.",
+  "iconCacheFailed": "The icon cache could not be cleared."
+}

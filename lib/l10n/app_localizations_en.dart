@@ -1,0 +1,926 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'ADB Dashboard';
+
+  @override
+  String get navDevices => 'Devices';
+
+  @override
+  String get navApps => 'Apps';
+
+  @override
+  String get navFiles => 'Files';
+
+  @override
+  String get navAppsAndFiles => 'Apps & files';
+
+  @override
+  String get navMonitor => 'Monitor';
+
+  @override
+  String get navLogcat => 'Logcat';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get remove => 'Delete';
+
+  @override
+  String get errorAdbNotFound => 'adb could not be started.';
+
+  @override
+  String get errorTimedOut => 'adb took too long to answer.';
+
+  @override
+  String errorCommand(String detail) {
+    return 'adb reported a problem: $detail';
+  }
+
+  @override
+  String get errorCommandUnknown => 'adb reported a problem.';
+
+  @override
+  String get searchDevices => 'Search devices';
+
+  @override
+  String get connectByIp => 'Connect by IP';
+
+  @override
+  String get pairDevice => 'Pair device';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterWifi => 'Wi-Fi';
+
+  @override
+  String get filterUsb => 'USB';
+
+  @override
+  String get filterEmulators => 'Emulators';
+
+  @override
+  String get restartServer => 'Restart server';
+
+  @override
+  String get columnDevice => 'Device';
+
+  @override
+  String get columnSerial => 'Serial number';
+
+  @override
+  String get copySerial => 'Copy serial number';
+
+  @override
+  String get serialCopied => 'Serial number copied.';
+
+  @override
+  String get columnLink => 'Link';
+
+  @override
+  String get columnStatus => 'Status';
+
+  @override
+  String get columnAction => 'Action';
+
+  @override
+  String get linkEmulator => 'Local';
+
+  @override
+  String get statusOnline => 'Online';
+
+  @override
+  String get statusUnauthorized => 'Unauthorized';
+
+  @override
+  String get statusOffline => 'Offline';
+
+  @override
+  String get statusNoPermissions => 'No permissions';
+
+  @override
+  String get statusOther => 'Not ready';
+
+  @override
+  String androidVersion(String version, String api) {
+    return 'Android $version · API $api';
+  }
+
+  @override
+  String get disconnect => 'Disconnect';
+
+  @override
+  String get goWireless => 'Go wireless';
+
+  @override
+  String get howToFix => 'How to fix';
+
+  @override
+  String get reconnect => 'Reconnect';
+
+  @override
+  String get nearbyTitle => 'Nearby on this network';
+
+  @override
+  String get readyToConnect => 'Ready to connect';
+
+  @override
+  String get waitingToPair => 'Waiting to pair';
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String get pair => 'Pair';
+
+  @override
+  String get lastCommand => 'Last command';
+
+  @override
+  String get noDevicesTitle => 'No devices yet';
+
+  @override
+  String get noDevicesBody =>
+      'Plug in over USB, or pair wirelessly. Developer options must be turned on first.';
+
+  @override
+  String get noMatches => 'No devices match.';
+
+  @override
+  String get adbMissingTitle => 'ADB not found';
+
+  @override
+  String get adbMissingBody =>
+      'Install Android platform-tools, or point to the adb program on this computer.';
+
+  @override
+  String get locateAdb => 'Locate adb';
+
+  @override
+  String get fixUnauthorizedTitle => 'Approve this computer';
+
+  @override
+  String get fixUnauthorizedBody =>
+      'Unlock the phone and tap Allow on the USB debugging prompt. No prompt? Revoke USB debugging authorizations in Developer options, then plug in again.';
+
+  @override
+  String get fixOfflineTitle => 'Device stopped responding';
+
+  @override
+  String get fixOfflineBody =>
+      'Unlock the device, check the cable or network, then plug in or pair again.';
+
+  @override
+  String get fixPermissionsTitle => 'USB access is blocked';
+
+  @override
+  String get fixPermissionsBody =>
+      'On Linux, add udev rules for Android devices and add your user to the plugdev group, then plug in again.';
+
+  @override
+  String get fixOtherTitle => 'Device is not ready';
+
+  @override
+  String get fixOtherBody =>
+      'The device may be in recovery or bootloader mode. Restart it normally.';
+
+  @override
+  String get addressLabel => 'Address';
+
+  @override
+  String get addressHint => '192.168.1.20:5555';
+
+  @override
+  String get addressInvalid => 'Enter a host, optionally followed by a port.';
+
+  @override
+  String get pairTitle => 'Pair a new device';
+
+  @override
+  String get methodQr => 'QR code';
+
+  @override
+  String get methodCode => 'Pairing code';
+
+  @override
+  String get methodUsb => 'USB to Wi-Fi';
+
+  @override
+  String get qrSemantics => 'Pairing QR code';
+
+  @override
+  String get qrStep1 => 'Open Developer options on the phone';
+
+  @override
+  String get qrStep2 => 'Turn on Wireless debugging';
+
+  @override
+  String get qrStep3 => 'Tap “Pair device with QR code”';
+
+  @override
+  String get qrStep4 => 'Scan this code';
+
+  @override
+  String get qrWaiting => 'Waiting for the phone to scan…';
+
+  @override
+  String get codeHelp =>
+      'On the phone, tap “Pair device with pairing code”, then copy what it shows.';
+
+  @override
+  String get ipLabel => 'IP address';
+
+  @override
+  String get portLabel => 'Pairing port';
+
+  @override
+  String get codeLabel => 'Six-digit code';
+
+  @override
+  String get ipInvalid => 'Enter a valid address.';
+
+  @override
+  String get portInvalid => 'Enter a valid port.';
+
+  @override
+  String get codeInvalid => 'Enter six digits.';
+
+  @override
+  String get pairAndConnect => 'Pair and connect';
+
+  @override
+  String get usbHelp =>
+      'For Android 10 and older, which has no Wireless debugging. Plug in over USB and accept the debugging prompt first.';
+
+  @override
+  String get usbNone => 'No USB device is connected.';
+
+  @override
+  String switchDevice(String name) {
+    return 'Switch $name to Wi-Fi';
+  }
+
+  @override
+  String get pairWorking => 'Working…';
+
+  @override
+  String get pairConnected => 'Paired and connected.';
+
+  @override
+  String get pairedOnly =>
+      'Paired. Now use Connect by IP with the address shown on the Wireless debugging screen.';
+
+  @override
+  String get sameNetwork =>
+      'Both devices must be on the same network. Guest Wi-Fi often blocks discovery.';
+
+  @override
+  String get deviceLabel => 'Device';
+
+  @override
+  String get noDeviceTitle => 'No device connected';
+
+  @override
+  String get noDeviceBody => 'Connect or pair a device to use this page.';
+
+  @override
+  String get userApps => 'User apps';
+
+  @override
+  String get systemApps => 'System';
+
+  @override
+  String get searchApps => 'Search by package name';
+
+  @override
+  String get installApk => 'Install APK';
+
+  @override
+  String appVersionCode(String code) {
+    return 'Version code $code';
+  }
+
+  @override
+  String get noApps => 'No apps found.';
+
+  @override
+  String get selectApp => 'Select an app to see its details.';
+
+  @override
+  String get debuggable => 'Debuggable';
+
+  @override
+  String versionName(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get launch => 'Launch';
+
+  @override
+  String get forceStop => 'Force stop';
+
+  @override
+  String get clearData => 'Clear data';
+
+  @override
+  String get saveApk => 'Save APK';
+
+  @override
+  String get uninstall => 'Uninstall';
+
+  @override
+  String get permissions => 'Permissions';
+
+  @override
+  String get noPermissions => 'This app has no runtime permissions.';
+
+  @override
+  String get deepLink => 'Test a deep link';
+
+  @override
+  String get deepLinkHint => 'example://product/42';
+
+  @override
+  String get openOnDevice => 'Open on device';
+
+  @override
+  String clearDataTitle(String name) {
+    return 'Clear data for $name?';
+  }
+
+  @override
+  String get clearDataBody =>
+      'This permanently removes the app\'s accounts, settings and files from the device.';
+
+  @override
+  String uninstallTitle(String name) {
+    return 'Uninstall $name?';
+  }
+
+  @override
+  String get uninstallBody =>
+      'The app and its data are removed from the device.';
+
+  @override
+  String get actionDone => 'Done.';
+
+  @override
+  String get upFolder => 'Up one folder';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get folderName => 'Folder name';
+
+  @override
+  String get nameInvalid => 'Names cannot be empty or contain “/”.';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get upload => 'Upload';
+
+  @override
+  String download(String name) {
+    return 'Download $name';
+  }
+
+  @override
+  String moreFor(String name) {
+    return 'More for $name';
+  }
+
+  @override
+  String get emptyFolder => 'This folder is empty.';
+
+  @override
+  String copying(String name) {
+    return 'Copying $name…';
+  }
+
+  @override
+  String deleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteBody =>
+      'It is permanently removed from the device. Folders are deleted with everything inside.';
+
+  @override
+  String get searchLog => 'Filter by tag or message';
+
+  @override
+  String get minLevel => 'Minimum level';
+
+  @override
+  String get levelVerbose => 'Verbose';
+
+  @override
+  String get levelDebug => 'Debug';
+
+  @override
+  String get levelInfo => 'Info';
+
+  @override
+  String get levelWarning => 'Warning';
+
+  @override
+  String get levelError => 'Error';
+
+  @override
+  String get levelFatal => 'Fatal';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get clearLog => 'Clear view';
+
+  @override
+  String get logEnded => 'The log stream ended.';
+
+  @override
+  String get logEmpty => 'Waiting for log lines…';
+
+  @override
+  String get logDetails => 'Log entry';
+
+  @override
+  String get navOverview => 'Overview';
+
+  @override
+  String get navControls => 'Controls';
+
+  @override
+  String get navPerformance => 'Performance';
+
+  @override
+  String get navBatch => 'Batch';
+
+  @override
+  String get mirrorScreen => 'Mirror screen';
+
+  @override
+  String get screenshot => 'Screenshot';
+
+  @override
+  String get recordScreen => 'Record';
+
+  @override
+  String get stopRecording => 'Stop recording';
+
+  @override
+  String get reboot => 'Reboot';
+
+  @override
+  String get scrcpyMissing =>
+      'Mirroring needs scrcpy. Install it, then try again.';
+
+  @override
+  String get screenshotSaved => 'Screenshot saved.';
+
+  @override
+  String get recordingSaved => 'Recording saved.';
+
+  @override
+  String get rebootBody => 'Unsaved work in open apps is lost.';
+
+  @override
+  String get batteryTitle => 'Battery';
+
+  @override
+  String get charging => 'Charging';
+
+  @override
+  String get notCharging => 'Not charging';
+
+  @override
+  String get storageTitle => 'Storage';
+
+  @override
+  String get ramTitle => 'RAM';
+
+  @override
+  String get androidTitle => 'Android';
+
+  @override
+  String get unknownValue => 'Unknown';
+
+  @override
+  String get filesCardTitle => 'Install or send a file';
+
+  @override
+  String get filesCardBody =>
+      'Files are copied to the Download folder on the device.';
+
+  @override
+  String get sendFile => 'Send file';
+
+  @override
+  String get fileSent => 'File sent.';
+
+  @override
+  String get quickShell => 'Quick shell';
+
+  @override
+  String get shellHint => 'Type a command, for example: getprop';
+
+  @override
+  String get runCommand => 'Run command';
+
+  @override
+  String get shellEmpty => 'Output appears here.';
+
+  @override
+  String get recentLog => 'Recent log';
+
+  @override
+  String get openLogcat => 'Open logcat';
+
+  @override
+  String get screenInput => 'Screen and input';
+
+  @override
+  String get settingDarkTheme => 'Dark theme';
+
+  @override
+  String get settingLayoutBounds => 'Show layout bounds';
+
+  @override
+  String get settingShowTaps => 'Show taps';
+
+  @override
+  String get settingStayAwake => 'Stay awake while charging';
+
+  @override
+  String get settingNoAnimations => 'Turn off animations';
+
+  @override
+  String get settingBatterySaver => 'Battery saver';
+
+  @override
+  String get simulate => 'Simulate';
+
+  @override
+  String get resolutionLabel => 'Resolution';
+
+  @override
+  String get resolutionInvalid => 'Use width x height, such as 1080x2400.';
+
+  @override
+  String get densityLabel => 'Density (dpi)';
+
+  @override
+  String get densityInvalid => 'Enter 72 to 1000.';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get unplugged => 'Unplugged';
+
+  @override
+  String get applyBattery => 'Apply fake level';
+
+  @override
+  String get restoreBattery => 'Restore real battery';
+
+  @override
+  String get portForwarding => 'Port forwarding';
+
+  @override
+  String get addRule => 'Add rule';
+
+  @override
+  String get directionLabel => 'Direction';
+
+  @override
+  String get toDevice => 'Computer → device';
+
+  @override
+  String get toComputer => 'Device → computer';
+
+  @override
+  String get fromLabel => 'From';
+
+  @override
+  String get toLabel => 'To';
+
+  @override
+  String get socketHint => 'tcp:8081';
+
+  @override
+  String get socketInvalid => 'Use a form such as tcp:8081.';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get noRules => 'No port rules.';
+
+  @override
+  String get cpuTitle => 'CPU';
+
+  @override
+  String get memoryTitle => 'App memory';
+
+  @override
+  String get fpsTitle => 'Frames per second';
+
+  @override
+  String get noForegroundApp => 'No app is on screen.';
+
+  @override
+  String get now => 'now';
+
+  @override
+  String get noData => 'No data';
+
+  @override
+  String get showTable => 'Show table';
+
+  @override
+  String get showCharts => 'Show charts';
+
+  @override
+  String get columnTime => 'Time';
+
+  @override
+  String get topProcesses => 'Top processes';
+
+  @override
+  String get columnProcess => 'Process';
+
+  @override
+  String get columnPid => 'PID';
+
+  @override
+  String get columnMemory => 'Memory';
+
+  @override
+  String get chooseDevices => '1. Choose devices';
+
+  @override
+  String get chooseAction => '2. Choose action';
+
+  @override
+  String get actionInstall => 'Install APK';
+
+  @override
+  String get chooseApk => 'Choose APK';
+
+  @override
+  String get commandLabel => 'Command';
+
+  @override
+  String get savedCommands => 'Saved commands';
+
+  @override
+  String get newSavedCommand => 'New saved command';
+
+  @override
+  String get commandName => 'Name';
+
+  @override
+  String get fieldRequired => 'This field is required.';
+
+  @override
+  String get noSavedCommands => 'No saved commands yet.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get results => 'Results';
+
+  @override
+  String get resultRunning => 'Running';
+
+  @override
+  String get resultSucceeded => 'Done';
+
+  @override
+  String get resultFailed => 'Failed';
+
+  @override
+  String get viewLog => 'View log';
+
+  @override
+  String get columnResult => 'Result';
+
+  @override
+  String get noOutput => 'No output.';
+
+  @override
+  String get rebootManyTitle => 'Reboot the selected devices?';
+
+  @override
+  String rebootTitle(String name) {
+    return 'Reboot $name?';
+  }
+
+  @override
+  String ranCommand(String command) {
+    return 'Ran: $command';
+  }
+
+  @override
+  String percentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String celsiusValue(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String gigabytesValue(String value) {
+    return '$value GB';
+  }
+
+  @override
+  String megabytesValue(String value) {
+    return '$value MB';
+  }
+
+  @override
+  String totalGigabytes(String value) {
+    return 'of $value GB';
+  }
+
+  @override
+  String apiAbi(String api, String abi) {
+    return 'API $api · $abi';
+  }
+
+  @override
+  String batteryLevelLabel(int level) {
+    return 'Fake battery level: $level%';
+  }
+
+  @override
+  String removeRuleFor(String from) {
+    return 'Remove rule from $from';
+  }
+
+  @override
+  String removeCommandFor(String name) {
+    return 'Delete command $name';
+  }
+
+  @override
+  String runCommandFor(String name) {
+    return 'Run $name';
+  }
+
+  @override
+  String measuringApp(String package) {
+    return 'Measuring $package';
+  }
+
+  @override
+  String secondsAgo(int seconds) {
+    return '$seconds s ago';
+  }
+
+  @override
+  String runOnDevices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Run on $count devices',
+      one: 'Run on 1 device',
+      zero: 'Run on no devices',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get adbProgram => 'ADB program';
+
+  @override
+  String get adbChosen => 'Chosen by you.';
+
+  @override
+  String get adbDetected => 'Found automatically.';
+
+  @override
+  String get useDetectedAdb => 'Find automatically';
+
+  @override
+  String get author => 'Author';
+
+  @override
+  String get portfolio => 'Portfolio';
+
+  @override
+  String get appDescription =>
+      'Connect, inspect and control your Android devices from your computer.';
+
+  @override
+  String get licenses => 'Open source licenses';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied.';
+
+  @override
+  String get linkFailed => 'The link could not be opened. Copy it instead.';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get oledBlack => 'OLED black';
+
+  @override
+  String get oledBlackHelp => 'Pure black backgrounds in the dark theme.';
+
+  @override
+  String get paletteOcean => 'Ocean';
+
+  @override
+  String get paletteLavender => 'Lavender';
+
+  @override
+  String get paletteRose => 'Rose';
+
+  @override
+  String get paletteCoral => 'Coral';
+
+  @override
+  String get paletteAmber => 'Amber';
+
+  @override
+  String get paletteTeal => 'Teal';
+
+  @override
+  String get appIcons => 'App icons';
+
+  @override
+  String get iconCacheHelp =>
+      'Icons are copied from devices and kept on this computer, so that they load quickly.';
+
+  @override
+  String get clearIconCache => 'Clear icon cache';
+
+  @override
+  String get iconCacheCleared => 'Icon cache cleared.';
+
+  @override
+  String get iconCacheFailed => 'The icon cache could not be cleared.';
+}
