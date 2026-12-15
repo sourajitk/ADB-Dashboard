@@ -123,6 +123,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusNoPermissions => 'No permissions';
 
   @override
+  String get statusRecovery => 'Recovery';
+
+  @override
+  String get statusSideload => 'Sideload';
+
+  @override
   String get statusOther => 'Not ready';
 
   @override
@@ -159,6 +165,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lastCommand => 'Last command';
+
+  @override
+  String get searchingTitle => 'Checking for devices on your network…';
+
+  @override
+  String get searchingBody =>
+      'Phones plugged in over USB and phones with Wireless debugging turned on will appear here.';
 
   @override
   String get noDevicesTitle => 'No devices yet';
@@ -202,11 +215,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'On Linux, add udev rules for Android devices and add your user to the plugdev group, then plug in again.';
 
   @override
+  String rebootToAndroidTitle(String name) {
+    return 'Reboot $name to Android?';
+  }
+
+  @override
+  String get rebootToAndroidBody =>
+      'The device is in recovery. It will restart and start Android normally.';
+
+  @override
+  String get sideloadAction => 'Sideload';
+
+  @override
+  String sideloadTitle(String file, String name) {
+    return 'Install $file on $name?';
+  }
+
+  @override
+  String get sideloadBody =>
+      'The device installs this update package, which can replace its system. Keep it plugged in until it finishes.';
+
+  @override
+  String get sideloadSent => 'Update package sent.';
+
+  @override
   String get fixOtherTitle => 'Device is not ready';
 
   @override
   String get fixOtherBody =>
-      'The device may be in recovery or bootloader mode. Restart it normally.';
+      'The device may be in bootloader mode. Restart it normally.';
 
   @override
   String get addressLabel => 'Address';
@@ -987,6 +1024,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolio => 'Portfolio';
 
   @override
+  String get donate => 'Donate';
+
+  @override
   String get sourceCode => 'Source code';
 
   @override
@@ -997,13 +1037,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenses => 'Open source licenses';
 
   @override
-  String get copyLink => 'Copy link';
-
-  @override
-  String get linkCopied => 'Link copied.';
-
-  @override
-  String get linkFailed => 'The link could not be opened. Copy it instead.';
+  String get linkFailed => 'The link could not be opened.';
 
   @override
   String appVersion(String version) {
@@ -1038,6 +1072,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appIcons => 'App icons';
 
   @override
+  String get guideTitle => 'Welcome! Let’s connect your first device.';
+
+  @override
+  String get guideIntro =>
+      'Get the phone ready once, then connect it with a cable or over Wi-Fi.';
+
+  @override
+  String get guideStep1 =>
+      'Open Settings, then About phone, and tap Build number seven times to turn on Developer options.';
+
+  @override
+  String get guideStep2 => 'Open Developer options and turn on USB debugging.';
+
+  @override
+  String get guideStep3 => 'Connect the phone in one of these ways:';
+
+  @override
+  String get guideCableTitle => 'With a cable';
+
+  @override
+  String get guideCableBody =>
+      'Plug the phone in and tap Allow when it asks to trust this computer.';
+
+  @override
+  String get guideWirelessTitle => 'Over Wi-Fi (Android 11 and newer)';
+
+  @override
+  String get guideWirelessBody =>
+      'Turn on Wireless debugging in Developer options, keep the phone and this computer on the same network, then choose Pair device.';
+
+  @override
+  String get guideOlderNote =>
+      'On Android 10 and older, plug in first, then choose Go wireless on the Devices page.';
+
+  @override
+  String get guideDone => 'Got it';
+
+  @override
+  String get settingsGuideTitle => 'Getting started';
+
+  @override
+  String get settingsGuideBody =>
+      'Shown the first time the app opens: how to get a phone ready and connected.';
+
+  @override
+  String get showGuide => 'Show the guide';
+
+  @override
   String get iconCacheHelp =>
       'Icons are copied from devices and kept on this computer, so that they load quickly.';
 
@@ -1049,4 +1131,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iconCacheFailed => 'The icon cache could not be cleared.';
+
+  @override
+  String get toolsTitle => 'Tools';
+
+  @override
+  String get toolsIntro =>
+      'ADB is needed to communicate with your Android device. Scrcpy is needed to allow screen mirroring to work. Download them here.';
+
+  @override
+  String get toolAdbName => 'adb';
+
+  @override
+  String get toolAdbRole => 'Talks to your phone';
+
+  @override
+  String get toolScrcpyName => 'scrcpy';
+
+  @override
+  String get toolScrcpyRole => 'Shows and controls the phone’s screen';
+
+  @override
+  String toolVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get toolNotDownloaded => 'Not downloaded yet';
+
+  @override
+  String get toolUpToDate => 'Up to date';
+
+  @override
+  String toolUpdateAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get toolUnsupported => 'No download is offered for this computer.';
+
+  @override
+  String get toolChecking => 'Checking…';
+
+  @override
+  String get toolDownloading => 'Downloading…';
+
+  @override
+  String toolDownloadingPercent(String percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get toolInstalling => 'Installing…';
+
+  @override
+  String get toolDownload => 'Download';
+
+  @override
+  String get toolUpdate => 'Update';
+
+  @override
+  String get toolsCheck => 'Check for updates';
+
+  @override
+  String get toolsDownloadAll => 'Download all';
+
+  @override
+  String get toolsUpdateAll => 'Update all';
+
+  @override
+  String get toolsSources =>
+      'Downloads Android Debugging Bridge and Scrcpy from Google and GitHub respectively. ';
+
+  @override
+  String toolsFolder(String folder) {
+    return 'Saved in $folder';
+  }
+
+  @override
+  String get toolFailureNetwork =>
+      'The download site could not be reached. Check your connection and try again.';
+
+  @override
+  String get toolFailureNoChecksum =>
+      'No checksum is published for this version, so it was not downloaded.';
+
+  @override
+  String get toolFailureChecksumMismatch =>
+      'The download did not match its checksum and was deleted.';
+
+  @override
+  String get toolFailureDamagedArchive => 'The download could not be unpacked.';
+
+  @override
+  String get toolFailureStorage =>
+      'The tool could not be saved on this computer.';
+
+  @override
+  String get adbDownloaded => 'Downloaded by this app.';
+
+  @override
+  String get guideComputerHeading => 'On this computer';
+
+  @override
+  String get guidePhoneHeading => 'On the phone';
+
+  @override
+  String get guideToolsBody =>
+      'The app needs adb to talk to phones, and scrcpy to show their screens. Download them now, or skip this to use the ones already installed.';
 }

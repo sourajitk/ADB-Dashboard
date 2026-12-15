@@ -44,6 +44,8 @@
   "statusUnauthorized": "Unauthorized",
   "statusOffline": "Offline",
   "statusNoPermissions": "No permissions",
+  "statusRecovery": "Recovery",
+  "statusSideload": "Sideload",
   "statusOther": "Not ready",
   "androidVersion": "Android {version} · API {api}",
   "@androidVersion": {
@@ -66,6 +68,8 @@
   "connect": "Connect",
   "pair": "Pair",
   "lastCommand": "Last command",
+  "searchingTitle": "Checking for devices on your network…",
+  "searchingBody": "Phones plugged in over USB and phones with Wireless debugging turned on will appear here.",
   "noDevicesTitle": "No devices yet",
   "noDevicesBody": "Plug in over USB, or pair wirelessly. Developer options must be turned on first.",
   "noMatches": "No devices match.",
@@ -78,8 +82,31 @@
   "fixOfflineBody": "Unlock the device, check the cable or network, then plug in or pair again.",
   "fixPermissionsTitle": "USB access is blocked",
   "fixPermissionsBody": "On Linux, add udev rules for Android devices and add your user to the plugdev group, then plug in again.",
+  "rebootToAndroidTitle": "Reboot {name} to Android?",
+  "@rebootToAndroidTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rebootToAndroidBody": "The device is in recovery. It will restart and start Android normally.",
+  "sideloadAction": "Sideload",
+  "sideloadTitle": "Install {file} on {name}?",
+  "@sideloadTitle": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sideloadBody": "The device installs this update package, which can replace its system. Keep it plugged in until it finishes.",
+  "sideloadSent": "Update package sent.",
   "fixOtherTitle": "Device is not ready",
-  "fixOtherBody": "The device may be in recovery or bootloader mode. Restart it normally.",
+  "fixOtherBody": "The device may be in bootloader mode. Restart it normally.",
   "addressLabel": "Address",
   "addressHint": "192.168.1.20:5555",
   "addressInvalid": "Enter a host, optionally followed by a port.",
@@ -552,12 +579,11 @@
   "useDetectedAdb": "Find automatically",
   "author": "Author",
   "portfolio": "Portfolio",
+  "donate": "Donate",
   "sourceCode": "Source code",
   "appDescription": "Connect, inspect and control your Android devices from your computer.",
   "licenses": "Open source licenses",
-  "copyLink": "Copy link",
-  "linkCopied": "Link copied.",
-  "linkFailed": "The link could not be opened. Copy it instead.",
+  "linkFailed": "The link could not be opened.",
   "appVersion": "Version {version}",
   "@appVersion": {
     "placeholders": {
@@ -575,8 +601,81 @@
   "paletteAmber": "Amber",
   "paletteTeal": "Teal",
   "appIcons": "App icons",
+  "guideTitle": "Welcome! Let’s connect your first device.",
+  "guideIntro": "Get the phone ready once, then connect it with a cable or over Wi-Fi.",
+  "guideStep1": "Open Settings, then About phone, and tap Build number seven times to turn on Developer options.",
+  "guideStep2": "Open Developer options and turn on USB debugging.",
+  "guideStep3": "Connect the phone in one of these ways:",
+  "guideCableTitle": "With a cable",
+  "guideCableBody": "Plug the phone in and tap Allow when it asks to trust this computer.",
+  "guideWirelessTitle": "Over Wi-Fi (Android 11 and newer)",
+  "guideWirelessBody": "Turn on Wireless debugging in Developer options, keep the phone and this computer on the same network, then choose Pair device.",
+  "guideOlderNote": "On Android 10 and older, plug in first, then choose Go wireless on the Devices page.",
+  "guideDone": "Got it",
+  "settingsGuideTitle": "Getting started",
+  "settingsGuideBody": "Shown the first time the app opens: how to get a phone ready and connected.",
+  "showGuide": "Show the guide",
   "iconCacheHelp": "Icons are copied from devices and kept on this computer, so that they load quickly.",
   "clearIconCache": "Clear icon cache",
   "iconCacheCleared": "Icon cache cleared.",
-  "iconCacheFailed": "The icon cache could not be cleared."
+  "iconCacheFailed": "The icon cache could not be cleared.",
+  "toolsTitle": "Tools",
+  "toolsIntro": "Android Debugging Bridge (ADB) is needed to communicate with your Android device. Scrcpy is needed to allow screen mirroring to work. Download them here.",
+  "toolAdbName": "adb",
+  "toolAdbRole": "Talks to your phone",
+  "toolScrcpyName": "scrcpy",
+  "toolScrcpyRole": "Shows and controls the phone’s screen",
+  "toolVersion": "Version {version}",
+  "@toolVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "toolNotDownloaded": "Not downloaded yet",
+  "toolUpToDate": "Up to date",
+  "toolUpdateAvailable": "Version {version} is available",
+  "@toolUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "toolUnsupported": "No download is offered for this computer.",
+  "toolChecking": "Checking…",
+  "toolDownloading": "Downloading…",
+  "toolDownloadingPercent": "Downloading… {percent}%",
+  "@toolDownloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "toolInstalling": "Installing…",
+  "toolDownload": "Download",
+  "toolUpdate": "Update",
+  "toolsCheck": "Check for updates",
+  "toolsDownloadAll": "Download all",
+  "toolsUpdateAll": "Update all",
+  "toolsSources": "Downloads Android Debugging Bridge (ADB) and Scrcpy from Google and GitHub respectively. ",
+  "toolsFolder": "Saved in {folder}",
+  "@toolsFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "toolFailureNetwork": "The download site could not be reached. Check your connection and try again.",
+  "toolFailureNoChecksum": "No checksum is published for this version, so it was not downloaded.",
+  "toolFailureChecksumMismatch": "The download did not match its checksum and was deleted.",
+  "toolFailureDamagedArchive": "The download could not be unpacked.",
+  "toolFailureStorage": "The tool could not be saved on this computer.",
+  "adbDownloaded": "Downloaded by this app.",
+  "guideComputerHeading": "On this computer",
+  "guidePhoneHeading": "On the phone",
+  "guideToolsBody": "The app needs adb to talk to phones, and scrcpy to show their screens. Download them now, or skip this to use the ones already installed."
 }

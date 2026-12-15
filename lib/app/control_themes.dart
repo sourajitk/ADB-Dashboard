@@ -66,7 +66,12 @@ ThemeData _applyControls(ThemeData theme) => theme.copyWith(
 
 ThemeData _applySurfaces(ThemeData theme) => theme.copyWith(
   // No outer margin, so that cards line up with the controls around them.
-  cardTheme: const CardThemeData(shape: appShape, margin: EdgeInsets.zero),
+  // The default fill, surfaceContainerHighest, looked heavy on the page.
+  cardTheme: CardThemeData(
+    shape: appShape,
+    margin: EdgeInsets.zero,
+    color: theme.colorScheme.surfaceContainer,
+  ),
   dialogTheme: const DialogThemeData(shape: appShape),
   listTileTheme: const ListTileThemeData(shape: appShape),
   menuTheme: const MenuThemeData(style: _menu),

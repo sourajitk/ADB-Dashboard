@@ -129,12 +129,16 @@ class _DevicesScreenState extends State<DevicesScreen> {
     final controller = widget.controller;
     final l10n = context.l10n;
     if (!controller.hasLoaded) {
-      return const Center(child: CircularProgressIndicator());
+      return _buildSearching();
     }
     if (controller.error case final error?) {
       return _buildError(error);
     }
-    if (controller.devices.isEmpty && controller.nearby.isEmpty) {
+    final isEmpty = controller.devices.isEmpty && controller.nearby.isEmpty;
+    if (isEmpty && controller.isSearching) {
+      return _buildSearching();
+    }
+    if (isEmpty) {
       return StateMessage(
         icon: Icons.usb,
         title: l10n.noDevicesTitle,
@@ -155,6 +159,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
         DeviceTable(
           devices: _filtered,
           controller: controller,
+          dialogs: widget.services.dialogs,
           onOpen: widget.onOpen,
         ),
         const SizedBox(height: 20),
@@ -162,6 +167,11 @@ class _DevicesScreenState extends State<DevicesScreen> {
       ],
     );
   }
+
+  Widget _buildSearching() => StateMessage.busy(
+    title: context.l10n.searchingTitle,
+    body: context.l10n.searchingBody,
+  );
 
   Widget _buildError(AdbException error) {
     final l10n = context.l10n;

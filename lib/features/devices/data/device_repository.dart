@@ -56,6 +56,24 @@ final class DeviceRepository {
     await connect('$ip:5555');
   }
 
+  /// Restarts the device normally, which also takes it out of recovery.
+  Future<void> reboot(String serial) =>
+      _adb.output(['-s', serial, 'reboot'], announce: true);
+
+  /// Sends an update package to a device waiting in sideload mode. Some adb
+  /// versions exit with an error after a transfer that completed, though
+  /// they have printed their transfer summary; that counts as success.
+  Future<void> sideload(String serial, String path) async {
+    final result = await _adb.run(
+      ['-s', serial, 'sideload', path],
+      timeout: const Duration(minutes: 30),
+      announce: true,
+    );
+    if (result.exitCode != 0 && !result.stdout.contains('Total xfer')) {
+      throw AdbException(AdbFailure.commandFailed, result.message);
+    }
+  }
+
   Future<void> restartServer() async {
     await _adb.output(['kill-server'], announce: true);
     await _adb.output(['start-server'], announce: true);

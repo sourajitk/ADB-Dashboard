@@ -24,6 +24,8 @@ DeviceState _stateFor(String word) => switch (word) {
   'unauthorized' || 'authorizing' => DeviceState.unauthorized,
   'offline' || 'connecting' => DeviceState.offline,
   'no permissions' => DeviceState.noPermissions,
+  'recovery' => DeviceState.recovery,
+  'sideload' => DeviceState.sideload,
   _ => DeviceState.other,
 };
 

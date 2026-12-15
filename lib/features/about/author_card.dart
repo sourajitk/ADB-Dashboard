@@ -1,22 +1,23 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/l10n.dart';
 import 'link_opener.dart';
 import 'open_link.dart';
 
-/// Who made the app, with their portfolio to open or copy.
+/// Who made the app, with buttons for their portfolio and to donate.
 class AuthorCard extends StatelessWidget {
   const AuthorCard({
     super.key,
     required this.name,
     required this.url,
+    required this.donateUrl,
     required this.picture,
     required this.links,
   });
 
   final String name;
   final Uri url;
+  final Uri donateUrl;
 
   /// Loaded from the network; the initials show until it arrives, and stay
   /// if it cannot be loaded.
@@ -25,22 +26,10 @@ class AuthorCard extends StatelessWidget {
 
   static const double _avatarRadius = 28;
 
-  /// The address without its scheme, which adds nothing for a reader.
-  String get _address => '${url.host}${url.path}';
-
   String get _initials => [
     for (final word in name.split(' ').where((word) => word.isNotEmpty).take(2))
       word.characters.first.toUpperCase(),
   ].join();
-
-  Future<void> _copy(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final message = context.l10n.linkCopied;
-    await Clipboard.setData(ClipboardData(text: url.toString()));
-    if (messenger.mounted) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    }
-  }
 
   @override
   Widget build(BuildContext context) => Card.filled(
@@ -51,10 +40,10 @@ class AuthorCard extends StatelessWidget {
         children: [
           _buildAvatar(context),
           Expanded(child: _buildIdentity(context)),
-          IconButton(
-            tooltip: context.l10n.copyLink,
-            icon: const Icon(Icons.copy),
-            onPressed: () => _copy(context),
+          OutlinedButton.icon(
+            onPressed: () => openLink(context, links, donateUrl),
+            icon: const Icon(Icons.favorite_border),
+            label: Text(context.l10n.donate),
           ),
           FilledButton.tonalIcon(
             onPressed: () => openLink(context, links, url),
@@ -102,7 +91,6 @@ class AuthorCard extends StatelessWidget {
       children: [
         Text(context.l10n.author, style: muted),
         Text(name, style: theme.textTheme.titleLarge),
-        Text(_address, style: muted),
       ],
     );
   }

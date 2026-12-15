@@ -1,3 +1,4 @@
+import 'package:adb_dashboard/app/theme.dart';
 import 'package:adb_dashboard/core/adb/adb_client.dart';
 import 'package:adb_dashboard/features/about/about_info.dart';
 import 'package:adb_dashboard/features/pairing/presentation/pairing_dialog.dart';
@@ -21,6 +22,90 @@ void main() {
     await tester.tap(find.text('How to fix'));
     await tester.pumpAndSettle();
     expect(find.text('Approve this computer'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('offers to reboot a device in recovery, after asking', (
+    tester,
+  ) async {
+    final commands = <String>[];
+    await pumpApp(
+      tester,
+      respond: (command) {
+        commands.add(command);
+        return command == 'devices -l'
+            ? const AdbOutput(stdout: 'R52W90 recovery transport_id:1\n')
+            : respondWithFixtures(command);
+      },
+    );
+
+    expect(find.text('Recovery'), findsOneWidget);
+    expect(find.text('Not ready'), findsNothing);
+    expect(find.text('How to fix'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Reboot'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reboot R52W90 to Android?'), findsOneWidget);
+    expect(commands, isNot(contains('-s R52W90 reboot')), reason: 'asks first');
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(commands, isNot(contains('-s R52W90 reboot')));
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Reboot'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Reboot'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(commands, contains('-s R52W90 reboot'));
+    await closeApp(tester);
+  });
+
+  testWidgets('sends an update package to a device in sideload mode', (
+    tester,
+  ) async {
+    final commands = <String>[];
+    await pumpApp(
+      tester,
+      dialogs: FakeDialogs(pickedFile: '/home/me/update.zip'),
+      respond: (command) {
+        commands.add(command);
+        return command == 'devices -l'
+            ? const AdbOutput(stdout: 'R52W90 sideload transport_id:1\n')
+            : respondWithFixtures(command);
+      },
+    );
+
+    expect(find.text('Sideload'), findsNWidgets(2), reason: 'chip and button');
+    expect(find.text('Recovery'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Reboot'), findsNothing);
+
+    final chip = find.ancestor(
+      of: find.text('Sideload').first,
+      matching: find.byType(Container),
+    );
+    final colors = Theme.of(tester.element(chip.first))
+        .extension<StatusColors>()!;
+    final decoration = tester.widget<Container>(chip.first).decoration!;
+    expect((decoration as BoxDecoration).color, colors.info);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Sideload'));
+    await tester.pumpAndSettle();
+    expect(find.text('Install update.zip on R52W90?'), findsOneWidget);
+    expect(commands.where((c) => c.contains('sideload')), isEmpty);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Sideload'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(commands, contains('-s R52W90 sideload /home/me/update.zip'));
     await closeApp(tester);
   });
 
@@ -162,7 +247,38 @@ void main() {
 
     final context = tester.element(find.text('Appearance'));
     expect(Theme.of(context).brightness, Brightness.dark);
+    await tester.scrollUntilVisible(
+      find.text('/sdk/platform-tools/adb'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('/sdk/platform-tools/adb'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('fills cards with a light surface, not the heaviest one', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openPage(tester, 'Settings');
+
+    final context = tester.element(find.text('Appearance'));
+    final colors = Theme.of(context).colorScheme;
+    final card = tester.widget<Material>(
+      find
+          .ancestor(
+            of: find.text('Appearance'),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(card.color, colors.surfaceContainer);
+    expect(card.color, isNot(colors.surfaceContainerHighest));
     await closeApp(tester);
   });
 
@@ -202,14 +318,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Sourajit Karmakar'), findsOneWidget);
+    expect(find.byTooltip('Copy link'), findsNothing);
     await tester.tap(find.text('Portfolio'));
+    await tester.tap(find.text('Donate'));
     await tester.tap(find.text('Source code'));
     await tester.pump();
     expect(links.opened, [
       Uri.parse('https://sourajitk.github.io'),
+      Uri.parse('https://paypal.me/androbotsdev'),
       Uri.parse('https://github.com/sourajitk/ADB-Dashboard'),
     ]);
-    expect(find.text('sourajitk.github.io'), findsOneWidget);
+    expect(find.text('sourajitk.github.io'), findsNothing);
     // Tests have no network, so the initials stand in for the picture.
     expect(find.text('SK'), findsOneWidget);
     final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));

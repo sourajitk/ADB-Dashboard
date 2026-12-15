@@ -12,18 +12,26 @@ import 'package:adb_dashboard/features/batch/domain/batch.dart';
 import 'package:adb_dashboard/features/overview/data/screen_mirror.dart';
 import 'package:adb_dashboard/features/settings/data/settings_store.dart';
 import 'package:adb_dashboard/features/settings/presentation/app_settings.dart';
+import 'package:adb_dashboard/features/tools/presentation/tools_controller.dart';
 import 'package:adb_dashboard/shared/file_dialogs.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_adb_client.dart';
+import 'fake_tools.dart';
 
-final class _NoDialogs implements FileDialogs {
+/// Dialogs that pick nothing, or [pickedFile] when one is given.
+final class FakeDialogs implements FileDialogs {
+  FakeDialogs({this.pickedFile});
+
+  final String? pickedFile;
+
   @override
   Future<String?> pickDirectory() async => null;
 
   @override
-  Future<String?> pickFile({List<String> extensions = const []}) async => null;
+  Future<String?> pickFile({List<String> extensions = const []}) async =>
+      pickedFile;
 
   @override
   Future<List<String>> pickFiles() async => const [];
@@ -126,25 +134,37 @@ Future<void> pumpApp(
   Size size = const Size(1280, 800),
   LinkOpener? links,
   IconCache? iconCache,
+
+  /// A store to load the settings from, as the real app does at startup. Its
+  /// being empty means this is the first launch. Without one, settings are
+  /// not loaded, so no first-launch guide is shown.
+  MemorySettingsStore? settingsStore,
+  ToolsController? tools,
+  FileDialogs? dialogs,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  final settings = AppSettings(
+    settingsStore ?? MemorySettingsStore(),
+    detectAdb: () => '/sdk/platform-tools/adb',
+  );
+  if (settingsStore != null) {
+    await settings.load();
+  }
   await tester.pumpWidget(
     AdbDashboardApp(
       services: AppServices(
         adb: FakeAdbClient(respond),
         commandLog: CommandLog(),
-        dialogs: _NoDialogs(),
-        settings: AppSettings(
-          MemorySettingsStore(),
-          detectAdb: () => '/sdk/platform-tools/adb',
-        ),
+        dialogs: dialogs ?? FakeDialogs(),
+        settings: settings,
         links: links ?? RecordingLinkOpener(),
         iconCache: iconCache ?? MemoryIconCache(),
         appHelper: () async => '/helper.jar',
         mirror: _NoMirror(),
         savedCommands: MemoryCommandStore(),
+        tools: tools ?? fakeTools(),
       ),
     ),
   );

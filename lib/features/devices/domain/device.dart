@@ -1,4 +1,12 @@
-enum DeviceState { online, unauthorized, offline, noPermissions, other }
+enum DeviceState {
+  online,
+  unauthorized,
+  offline,
+  noPermissions,
+  recovery,
+  sideload,
+  other,
+}
 
 enum DeviceLink { usb, wifi, emulator }
 

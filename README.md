@@ -32,6 +32,10 @@ Material 3.
     the last minute, and the busiest processes.
 - **Batch:** install an APK, run a command, take screenshots or reboot across
   several devices, with saved commands.
+- **First launch:** a guide to getting a phone ready and connected, with a
+  section for downloading adb and scrcpy. Settings can show it again.
+- **Tools:** downloads the latest adb and scrcpy and checks for newer
+  versions when asked (see [Downloaded tools](#downloaded-tools)).
 - **Settings:** light, dark or system theme, six Material You color schemes,
   an OLED black mode, which adb program to use, and the version, author and
   open source licenses.
@@ -39,11 +43,12 @@ Material 3.
 ## Requirements
 
 - Flutter 3.50 or newer.
-- Android platform-tools (`adb`). The app looks in `ANDROID_HOME`,
-  `ANDROID_SDK_ROOT`, the default SDK folders and `PATH`; otherwise it asks you
-  to locate the program.
-- Optional: [scrcpy](https://github.com/Genymobile/scrcpy) for screen
-  mirroring.
+- Android platform-tools (`adb`) and, for screen mirroring,
+  [scrcpy](https://github.com/Genymobile/scrcpy). The app can download both
+  (Settings, Tools). adb is taken from, in this order: the program you
+  located, the one the app downloaded, then `ANDROID_HOME`, `ANDROID_SDK_ROOT`,
+  the default SDK folders and `PATH`. scrcpy is the downloaded one, else the
+  one on `PATH`.
 
 ## Development
 
@@ -98,16 +103,39 @@ for all three platforms on a Mac:
 swift tool/app_icon/make_icons.swift
 ```
 
+## Downloaded tools
+
+Nothing is downloaded until you ask for it, and the app never checks for
+updates by itself. adb comes from Google's Android SDK Platform-Tools
+(`dl.google.com`, found through its repository manifest) and scrcpy from the
+latest [GitHub release](https://github.com/Genymobile/scrcpy/releases). Both
+are fetched over HTTPS and checked against the checksum their publisher gives
+(SHA-1 for Google, SHA-256 for GitHub); a download with no checksum, or one
+that does not match, is refused and deleted.
+
+Each version is unpacked into its own folder under `adb_dashboard/tools` in the
+user's data folder (`~/Library/Application Support` on macOS, `%LOCALAPPDATA%`
+on Windows, `$XDG_DATA_HOME` or `~/.local/share` on Linux), and a `current`
+file names the one in use, so an update never replaces a running program.
+Updating adb restarts its background server. There is no build for Linux on
+arm64 (Google makes no platform-tools for it, and scrcpy no release); there the
+tools on the computer are used. Both programs keep their own licenses (Apache
+2.0 for scrcpy; the Android SDK License for platform-tools).
+
 ## Platform notes
 
 - **Window size:** the minimum is 900 × 600, set separately in each native
   runner (`MainFlutterWindow.swift`, `win32_window.cpp`, `my_application.cc`).
 - **Network:** Settings loads the author's picture from GitHub. Without a
-  connection, initials are shown instead.
+  connection, initials are shown instead. Downloading tools needs the network
+  (see above); nothing else does.
 - **macOS:** the App Sandbox is turned off in both entitlement files, because a
   sandboxed app cannot run the user's `adb`. The app therefore cannot ship
   through the Mac App Store in this form.
 - Windows and Linux builds have not been verified yet.
+
+## AI use disclaimer
+This app was made using assistance provided by AI tools like Claude Code using models such as Sonnet 5.5 and Opus 5.5.
 
 ## Not built yet
 

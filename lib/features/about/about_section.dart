@@ -24,6 +24,7 @@ class AboutSection extends StatelessWidget {
         AuthorCard(
           name: AboutInfo.author,
           url: AboutInfo.portfolio,
+          donateUrl: AboutInfo.donate,
           picture: AboutInfo.picture,
           links: links,
         ),

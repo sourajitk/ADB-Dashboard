@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../features/batch/presentation/batch_screen.dart';
@@ -5,6 +7,7 @@ import '../features/devices/domain/device.dart';
 import '../features/devices/presentation/devices_controller.dart';
 import '../features/devices/presentation/devices_screen.dart';
 import '../features/overview/presentation/overview_screen.dart';
+import '../features/pairing/presentation/guide_dialog.dart';
 import '../features/pairing/presentation/pairing_dialog.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../shared/device_gate.dart';
@@ -28,10 +31,25 @@ class _HomeShellState extends State<HomeShell> {
   LibrarySection _library = LibrarySection.apps;
   MonitorSection _monitor = MonitorSection.logcat;
 
+  /// True while the first-launch guide is due or open. Devices are not looked
+  /// for until it closes, so that the user first gets the tools they need and
+  /// nothing appears behind the dialog.
+  late bool _isWelcoming;
+
   @override
   void initState() {
     super.initState();
-    _devices = DevicesController(widget.services.devices)..start();
+    _devices = DevicesController(widget.services.devices);
+    _isWelcoming = widget.services.settings.isGuideDue;
+    if (!_isWelcoming) {
+      _devices.start();
+    }
+    // A dialog cannot be shown while the first frame is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(_welcome());
+      }
+    });
   }
 
   @override
@@ -41,6 +59,34 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _pair() => showPairingDialog(context, _devices, widget.services);
+
+  /// Shows the guide on the first launch only, even if it is closed by
+  /// quitting.
+  Future<void> _welcome() async {
+    if (!_isWelcoming) {
+      return;
+    }
+    await widget.services.settings.markGuideSeen();
+    if (!mounted) {
+      return;
+    }
+    final pair = await showPairingGuide(context, widget.services.tools);
+    if (!mounted) {
+      return;
+    }
+    setState(() => _isWelcoming = false);
+    _devices.start();
+    if (pair) {
+      _pair();
+    }
+  }
+
+  Future<void> _showGuide() async {
+    final pair = await showPairingGuide(context, widget.services.tools);
+    if (pair && mounted) {
+      _pair();
+    }
+  }
 
   void _show(AppPage page) => setState(() => _page = page);
 
@@ -71,6 +117,9 @@ class _HomeShellState extends State<HomeShell> {
   );
 
   Widget _buildPage() {
+    if (_isWelcoming) {
+      return const SizedBox.shrink();
+    }
     final services = widget.services;
     Widget forDevice(Widget Function(String serial) builder) =>
         DeviceGate(controller: _devices, builder: builder);
@@ -106,7 +155,10 @@ class _HomeShellState extends State<HomeShell> {
         ),
       ),
       AppPage.batch => BatchScreen(services: services, devices: _devices),
-      AppPage.settings => SettingsScreen(services: services),
+      AppPage.settings => SettingsScreen(
+        services: services,
+        onShowGuide: () => unawaited(_showGuide()),
+      ),
     };
   }
 }

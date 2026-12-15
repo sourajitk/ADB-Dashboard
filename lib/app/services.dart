@@ -15,6 +15,8 @@ import '../features/overview/data/screen_mirror.dart';
 import '../features/overview/presentation/screen_recorder.dart';
 import '../features/performance/data/performance_repository.dart';
 import '../features/settings/presentation/app_settings.dart';
+import '../features/tools/domain/tool.dart';
+import '../features/tools/presentation/tools_controller.dart';
 import '../shared/file_dialogs.dart';
 
 /// The objects the screens depend on, assembled once at startup.
@@ -29,6 +31,7 @@ final class AppServices {
     required Future<String> Function() appHelper,
     required this.mirror,
     required this.savedCommands,
+    required this.tools,
   }) : devices = DeviceRepository(adb),
        apps = AppRepository(adb),
        catalog = AppCatalog(AppRepository(adb), DeviceHelper(adb, appHelper)),
@@ -38,7 +41,12 @@ final class AppServices {
        controls = ControlsRepository(adb),
        performance = PerformanceRepository(adb) {
     recorder = ScreenRecorder(deviceInfo);
+    _useDownloadedAdb();
+    tools.addListener(_useDownloadedAdb);
   }
+
+  /// Makes adb follow what has been downloaded. Lives as long as the app.
+  void _useDownloadedAdb() => settings.setDownloadedAdb(tools.pathOf(Tool.adb));
 
   final AdbClient adb;
   final CommandLog commandLog;
@@ -49,6 +57,7 @@ final class AppServices {
 
   final ScreenMirror mirror;
   final SavedCommandStore savedCommands;
+  final ToolsController tools;
 
   final DeviceRepository devices;
   final AppRepository apps;

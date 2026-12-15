@@ -80,17 +80,24 @@ class HeaderButton extends StatelessWidget {
   );
 }
 
-/// A centred explanation for empty and failed states.
+/// A centred explanation for empty and failed states, or for waiting.
 class StateMessage extends StatelessWidget {
   const StateMessage({
     super.key,
-    required this.icon,
+    required IconData this.icon,
     required this.title,
     this.body,
     this.action,
-  });
+  }) : isBusy = false;
 
-  final IconData icon;
+  /// Shows an endless spinner instead of an icon.
+  const StateMessage.busy({super.key, required this.title, this.body})
+    : icon = null,
+      action = null,
+      isBusy = true;
+
+  final IconData? icon;
+  final bool isBusy;
   final String title;
   final String? body;
   final Widget? action;
@@ -98,6 +105,7 @@ class StateMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final icon = this.icon;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -107,7 +115,13 @@ class StateMessage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 12,
             children: [
-              Icon(icon, size: 48, color: theme.colorScheme.primary),
+              if (icon != null)
+                Icon(icon, size: 48, color: theme.colorScheme.primary)
+              else
+                const SizedBox.square(
+                  dimension: 48,
+                  child: CircularProgressIndicator(),
+                ),
               Text(
                 title,
                 style: theme.textTheme.titleLarge,

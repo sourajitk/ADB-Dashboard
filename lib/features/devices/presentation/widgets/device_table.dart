@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/dimensions.dart';
 import '../../../../shared/dialogs.dart';
+import '../../../../shared/file_dialogs.dart';
 import '../../../../shared/l10n.dart';
 import '../../domain/device.dart';
 import '../devices_controller.dart';
@@ -15,11 +16,13 @@ class DeviceTable extends StatelessWidget {
     super.key,
     required this.devices,
     required this.controller,
+    required this.dialogs,
     required this.onOpen,
   });
 
   final List<Device> devices;
   final DevicesController controller;
+  final FileDialogs dialogs;
   final ValueChanged<Device> onOpen;
 
   @override
@@ -88,7 +91,11 @@ class DeviceTable extends StatelessWidget {
         DataCell(
           SizedBox(
             width: AppDimensions.cellButtonWidth,
-            child: _DeviceAction(device: device, controller: controller),
+            child: _DeviceAction(
+              device: device,
+              controller: controller,
+              dialogs: dialogs,
+            ),
           ),
         ),
       ],
@@ -142,11 +149,18 @@ class _DeviceName extends StatelessWidget {
   }
 }
 
+String _fileName(String path) => path.split(RegExp(r'[/\\]')).last;
+
 class _DeviceAction extends StatelessWidget {
-  const _DeviceAction({required this.device, required this.controller});
+  const _DeviceAction({
+    required this.device,
+    required this.controller,
+    required this.dialogs,
+  });
 
   final Device device;
   final DevicesController controller;
+  final FileDialogs dialogs;
 
   void _explain(BuildContext context) {
     final l10n = context.l10n;
@@ -165,6 +179,41 @@ class _DeviceAction extends StatelessWidget {
     showMessage(context, title: title, body: body).ignore();
   }
 
+  Future<void> _rebootToAndroid(BuildContext context) async {
+    final l10n = context.l10n;
+    final confirmed = await confirm(
+      context,
+      title: l10n.rebootToAndroidTitle(device.name),
+      body: l10n.rebootToAndroidBody,
+      action: l10n.reboot,
+    );
+    if (confirmed && context.mounted) {
+      await report(context, controller.reboot(device));
+    }
+  }
+
+  /// Asks for an update package, then for confirmation, then sends it.
+  Future<void> _sideload(BuildContext context) async {
+    final path = await dialogs.pickFile(extensions: ['zip']);
+    if (path == null || !context.mounted) {
+      return;
+    }
+    final l10n = context.l10n;
+    final confirmed = await confirm(
+      context,
+      title: l10n.sideloadTitle(_fileName(path), device.name),
+      body: l10n.sideloadBody,
+      action: l10n.sideloadAction,
+    );
+    if (confirmed && context.mounted) {
+      await report(
+        context,
+        controller.sideload(device, path),
+        success: l10n.sideloadSent,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -173,6 +222,18 @@ class _DeviceAction extends StatelessWidget {
       return FilledButton.tonal(
         onPressed: () => report(context, controller.connect(device.serial)),
         child: Text(l10n.reconnect),
+      );
+    }
+    if (device.state == DeviceState.sideload) {
+      return FilledButton.tonal(
+        onPressed: () => _sideload(context),
+        child: Text(l10n.sideloadAction),
+      );
+    }
+    if (device.state == DeviceState.recovery) {
+      return FilledButton.tonal(
+        onPressed: () => _rebootToAndroid(context),
+        child: Text(l10n.reboot),
       );
     }
     if (!device.isOnline) {

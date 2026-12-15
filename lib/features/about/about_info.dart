@@ -7,6 +7,9 @@ abstract final class AboutInfo {
 
   static final Uri portfolio = Uri.https('sourajitk.github.io');
 
+  /// Where to send a donation to the author.
+  static final Uri donate = Uri.https('paypal.me', '/androbotsdev');
+
   static final Uri source = Uri.https('github.com', '/sourajitk/ADB-Dashboard');
 
   /// The author's GitHub profile picture.

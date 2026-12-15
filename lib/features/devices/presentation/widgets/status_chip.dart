@@ -41,6 +41,18 @@ class StatusChip extends StatelessWidget {
         colors.errorContainer,
         colors.onErrorContainer,
       ),
+      DeviceState.recovery => (
+        l10n.statusRecovery,
+        Icons.build_circle_outlined,
+        status.warning,
+        status.onWarning,
+      ),
+      DeviceState.sideload => (
+        l10n.statusSideload,
+        Icons.system_update_alt,
+        status.info,
+        status.onInfo,
+      ),
       DeviceState.other => (
         l10n.statusOther,
         Icons.hourglass_empty,

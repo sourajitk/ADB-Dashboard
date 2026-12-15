@@ -5,6 +5,7 @@ import '../../../../core/adb/adb_client.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/monospace.dart';
 import '../../../../shared/section_card.dart';
+import '../app_settings.dart';
 
 /// Shows which adb program is in use and lets the user change it.
 class AdbCard extends StatefulWidget {
@@ -52,7 +53,11 @@ class _AdbCardState extends State<AdbCard> {
             settings.adbPath ?? l10n.adbMissingTitle,
             style: monospace,
           ),
-          Text(settings.isAdbChosen ? l10n.adbChosen : l10n.adbDetected),
+          Text(switch (settings.adbSource) {
+            AdbSource.chosen => l10n.adbChosen,
+            AdbSource.downloaded => l10n.adbDownloaded,
+            AdbSource.system || AdbSource.none => l10n.adbDetected,
+          }),
           _buildVersion(context),
           Wrap(
             spacing: 8,

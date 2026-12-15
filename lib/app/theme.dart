@@ -11,6 +11,8 @@ final class StatusColors extends ThemeExtension<StatusColors> {
     required this.onSuccess,
     required this.warning,
     required this.onWarning,
+    required this.info,
+    required this.onInfo,
   });
 
   static const StatusColors light = StatusColors(
@@ -18,6 +20,8 @@ final class StatusColors extends ThemeExtension<StatusColors> {
     onSuccess: Color(0xFF00210B),
     warning: Color(0xFFFFDEA6),
     onWarning: Color(0xFF271900),
+    info: Color(0xFFC7E3FF),
+    onInfo: Color(0xFF001D35),
   );
 
   static const StatusColors dark = StatusColors(
@@ -25,6 +29,8 @@ final class StatusColors extends ThemeExtension<StatusColors> {
     onSuccess: Color(0xFFC4EFCB),
     warning: Color(0xFF5D4200),
     onWarning: Color(0xFFFFDEA6),
+    info: Color(0xFF0B4A78),
+    onInfo: Color(0xFFC7E3FF),
   );
 
   final Color success;
@@ -32,17 +38,25 @@ final class StatusColors extends ThemeExtension<StatusColors> {
   final Color warning;
   final Color onWarning;
 
+  /// A calm blue for states that are neither good nor a problem.
+  final Color info;
+  final Color onInfo;
+
   @override
   StatusColors copyWith({
     Color? success,
     Color? onSuccess,
     Color? warning,
     Color? onWarning,
+    Color? info,
+    Color? onInfo,
   }) => StatusColors(
     success: success ?? this.success,
     onSuccess: onSuccess ?? this.onSuccess,
     warning: warning ?? this.warning,
     onWarning: onWarning ?? this.onWarning,
+    info: info ?? this.info,
+    onInfo: onInfo ?? this.onInfo,
   );
 
   @override
@@ -53,6 +67,8 @@ final class StatusColors extends ThemeExtension<StatusColors> {
           onSuccess: Color.lerp(onSuccess, other.onSuccess, t)!,
           warning: Color.lerp(warning, other.warning, t)!,
           onWarning: Color.lerp(onWarning, other.onWarning, t)!,
+          info: Color.lerp(info, other.info, t)!,
+          onInfo: Color.lerp(onInfo, other.onInfo, t)!,
         );
 }
 

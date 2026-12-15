@@ -40,6 +40,24 @@ emulator-5554  device transport_id:5
     expect(devices[3].serial, 'adb-XY (2)._adb-tls-connect._tcp');
   });
 
+  test(
+    'tells recovery, sideload and other states that are not ready apart',
+    () {
+      final devices = parseDeviceList('''
+List of devices attached
+aaaa           recovery transport_id:1
+bbbb           sideload transport_id:2
+cccc           bootloader transport_id:3
+''');
+
+      expect(devices.map((d) => d.state), [
+        DeviceState.recovery,
+        DeviceState.sideload,
+        DeviceState.other,
+      ]);
+    },
+  );
+
   test('parses mDNS services and ignores the header', () {
     final services = parseMdnsServices('''
 List of discovered mdns services

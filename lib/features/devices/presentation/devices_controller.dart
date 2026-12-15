@@ -14,17 +14,24 @@ final class DevicesController extends SafeChangeNotifier {
   DevicesController(
     this._repository, {
     this.pollInterval = const Duration(seconds: 3),
+    this.discoveryTime = const Duration(seconds: 8),
   });
 
   final DeviceRepository _repository;
   final Duration pollInterval;
+
+  /// How long a fresh start waits for devices to turn up, as adb finds those
+  /// on the network a while after it starts, before saying there are none.
+  final Duration discoveryTime;
 
   List<Device> _devices = const [];
   List<MdnsService> _nearby = const [];
   AdbException? _error;
   String? _selectedSerial;
   bool _hasLoaded = false;
+  bool _isSearching = false;
   Timer? _timer;
+  Timer? _searchTimer;
   Future<void>? _refreshing;
 
   List<Device> get devices => _devices;
@@ -35,6 +42,10 @@ final class DevicesController extends SafeChangeNotifier {
   AdbException? get error => _error;
 
   bool get hasLoaded => _hasLoaded;
+
+  /// True from the start until a device turns up or [discoveryTime] passes,
+  /// during which an empty list means "not yet" and not "none".
+  bool get isSearching => _isSearching;
 
   /// The device that the per-device pages act on: the chosen one while it is
   /// online, otherwise the first online device.
@@ -50,8 +61,20 @@ final class DevicesController extends SafeChangeNotifier {
   }
 
   void start() {
+    if (_timer == null) {
+      _isSearching = true;
+      _searchTimer = Timer(discoveryTime, _stopSearching);
+    }
     _timer ??= Timer.periodic(pollInterval, (_) => unawaited(refresh()));
     unawaited(refresh());
+  }
+
+  void _stopSearching() {
+    _searchTimer?.cancel();
+    if (_isSearching) {
+      _isSearching = false;
+      notifyListeners();
+    }
   }
 
   /// Reloads the list. Calls made while a reload runs share its result.
@@ -66,6 +89,12 @@ final class DevicesController extends SafeChangeNotifier {
 
   Future<AdbException?> switchToWifi(Device device) =>
       _act(() => _repository.switchToWifi(device.serial));
+
+  Future<AdbException?> reboot(Device device) =>
+      _act(() => _repository.reboot(device.serial));
+
+  Future<AdbException?> sideload(Device device, String path) =>
+      _act(() => _repository.sideload(device.serial, path));
 
   Future<AdbException?> restartServer() => _act(_repository.restartServer);
 
@@ -99,6 +128,9 @@ final class DevicesController extends SafeChangeNotifier {
     _nearby = List.unmodifiable(nearby);
     _error = failure;
     _hasLoaded = true;
+    if (devices.isNotEmpty || nearby.isNotEmpty || failure != null) {
+      _isSearching = false;
+    }
     notifyListeners();
   }
 
@@ -128,6 +160,7 @@ final class DevicesController extends SafeChangeNotifier {
   @override
   void dispose() {
     _timer?.cancel();
+    _searchTimer?.cancel();
     super.dispose();
   }
 }

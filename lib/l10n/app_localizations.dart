@@ -316,6 +316,18 @@ abstract class AppLocalizations {
   /// **'No permissions'**
   String get statusNoPermissions;
 
+  /// No description provided for @statusRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery'**
+  String get statusRecovery;
+
+  /// No description provided for @statusSideload.
+  ///
+  /// In en, this message translates to:
+  /// **'Sideload'**
+  String get statusSideload;
+
   /// No description provided for @statusOther.
   ///
   /// In en, this message translates to:
@@ -387,6 +399,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last command'**
   String get lastCommand;
+
+  /// No description provided for @searchingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for devices on your network…'**
+  String get searchingTitle;
+
+  /// No description provided for @searchingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones plugged in over USB and phones with Wireless debugging turned on will appear here.'**
+  String get searchingBody;
 
   /// No description provided for @noDevicesTitle.
   ///
@@ -460,6 +484,42 @@ abstract class AppLocalizations {
   /// **'On Linux, add udev rules for Android devices and add your user to the plugdev group, then plug in again.'**
   String get fixPermissionsBody;
 
+  /// No description provided for @rebootToAndroidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reboot {name} to Android?'**
+  String rebootToAndroidTitle(String name);
+
+  /// No description provided for @rebootToAndroidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The device is in recovery. It will restart and start Android normally.'**
+  String get rebootToAndroidBody;
+
+  /// No description provided for @sideloadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sideload'**
+  String get sideloadAction;
+
+  /// No description provided for @sideloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {file} on {name}?'**
+  String sideloadTitle(String file, String name);
+
+  /// No description provided for @sideloadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The device installs this update package, which can replace its system. Keep it plugged in until it finishes.'**
+  String get sideloadBody;
+
+  /// No description provided for @sideloadSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Update package sent.'**
+  String get sideloadSent;
+
   /// No description provided for @fixOtherTitle.
   ///
   /// In en, this message translates to:
@@ -469,7 +529,7 @@ abstract class AppLocalizations {
   /// No description provided for @fixOtherBody.
   ///
   /// In en, this message translates to:
-  /// **'The device may be in recovery or bootloader mode. Restart it normally.'**
+  /// **'The device may be in bootloader mode. Restart it normally.'**
   String get fixOtherBody;
 
   /// No description provided for @addressLabel.
@@ -1828,6 +1888,12 @@ abstract class AppLocalizations {
   /// **'Portfolio'**
   String get portfolio;
 
+  /// No description provided for @donate.
+  ///
+  /// In en, this message translates to:
+  /// **'Donate'**
+  String get donate;
+
   /// No description provided for @sourceCode.
   ///
   /// In en, this message translates to:
@@ -1846,22 +1912,10 @@ abstract class AppLocalizations {
   /// **'Open source licenses'**
   String get licenses;
 
-  /// No description provided for @copyLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy link'**
-  String get copyLink;
-
-  /// No description provided for @linkCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Link copied.'**
-  String get linkCopied;
-
   /// No description provided for @linkFailed.
   ///
   /// In en, this message translates to:
-  /// **'The link could not be opened. Copy it instead.'**
+  /// **'The link could not be opened.'**
   String get linkFailed;
 
   /// No description provided for @appVersion.
@@ -1924,6 +1978,90 @@ abstract class AppLocalizations {
   /// **'App icons'**
   String get appIcons;
 
+  /// No description provided for @guideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome! Let’s connect your first device.'**
+  String get guideTitle;
+
+  /// No description provided for @guideIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the phone ready once, then connect it with a cable or over Wi-Fi.'**
+  String get guideIntro;
+
+  /// No description provided for @guideStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings, then About phone, and tap Build number seven times to turn on Developer options.'**
+  String get guideStep1;
+
+  /// No description provided for @guideStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Developer options and turn on USB debugging.'**
+  String get guideStep2;
+
+  /// No description provided for @guideStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the phone in one of these ways:'**
+  String get guideStep3;
+
+  /// No description provided for @guideCableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'With a cable'**
+  String get guideCableTitle;
+
+  /// No description provided for @guideCableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Plug the phone in and tap Allow when it asks to trust this computer.'**
+  String get guideCableBody;
+
+  /// No description provided for @guideWirelessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Over Wi-Fi (Android 11 and newer)'**
+  String get guideWirelessTitle;
+
+  /// No description provided for @guideWirelessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Wireless debugging in Developer options, keep the phone and this computer on the same network, then choose Pair device.'**
+  String get guideWirelessBody;
+
+  /// No description provided for @guideOlderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On Android 10 and older, plug in first, then choose Go wireless on the Devices page.'**
+  String get guideOlderNote;
+
+  /// No description provided for @guideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get guideDone;
+
+  /// No description provided for @settingsGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting started'**
+  String get settingsGuideTitle;
+
+  /// No description provided for @settingsGuideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown the first time the app opens: how to get a phone ready and connected.'**
+  String get settingsGuideBody;
+
+  /// No description provided for @showGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the guide'**
+  String get showGuide;
+
   /// No description provided for @iconCacheHelp.
   ///
   /// In en, this message translates to:
@@ -1947,6 +2085,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The icon cache could not be cleared.'**
   String get iconCacheFailed;
+
+  /// No description provided for @toolsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get toolsTitle;
+
+  /// No description provided for @toolsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'ADB is needed to communicate with your Android device. Scrcpy is needed to allow screen mirroring to work. Download them here.'**
+  String get toolsIntro;
+
+  /// No description provided for @toolAdbName.
+  ///
+  /// In en, this message translates to:
+  /// **'adb'**
+  String get toolAdbName;
+
+  /// No description provided for @toolAdbRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Talks to your phone'**
+  String get toolAdbRole;
+
+  /// No description provided for @toolScrcpyName.
+  ///
+  /// In en, this message translates to:
+  /// **'scrcpy'**
+  String get toolScrcpyName;
+
+  /// No description provided for @toolScrcpyRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows and controls the phone’s screen'**
+  String get toolScrcpyRole;
+
+  /// No description provided for @toolVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String toolVersion(String version);
+
+  /// No description provided for @toolNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded yet'**
+  String get toolNotDownloaded;
+
+  /// No description provided for @toolUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get toolUpToDate;
+
+  /// No description provided for @toolUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String toolUpdateAvailable(String version);
+
+  /// No description provided for @toolUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'No download is offered for this computer.'**
+  String get toolUnsupported;
+
+  /// No description provided for @toolChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get toolChecking;
+
+  /// No description provided for @toolDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get toolDownloading;
+
+  /// No description provided for @toolDownloadingPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String toolDownloadingPercent(String percent);
+
+  /// No description provided for @toolInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get toolInstalling;
+
+  /// No description provided for @toolDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get toolDownload;
+
+  /// No description provided for @toolUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get toolUpdate;
+
+  /// No description provided for @toolsCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get toolsCheck;
+
+  /// No description provided for @toolsDownloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all'**
+  String get toolsDownloadAll;
+
+  /// No description provided for @toolsUpdateAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Update all'**
+  String get toolsUpdateAll;
+
+  /// No description provided for @toolsSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads Android Debugging Bridge and Scrcpy from Google and GitHub respectively. '**
+  String get toolsSources;
+
+  /// No description provided for @toolsFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in {folder}'**
+  String toolsFolder(String folder);
+
+  /// No description provided for @toolFailureNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The download site could not be reached. Check your connection and try again.'**
+  String get toolFailureNetwork;
+
+  /// No description provided for @toolFailureNoChecksum.
+  ///
+  /// In en, this message translates to:
+  /// **'No checksum is published for this version, so it was not downloaded.'**
+  String get toolFailureNoChecksum;
+
+  /// No description provided for @toolFailureChecksumMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The download did not match its checksum and was deleted.'**
+  String get toolFailureChecksumMismatch;
+
+  /// No description provided for @toolFailureDamagedArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'The download could not be unpacked.'**
+  String get toolFailureDamagedArchive;
+
+  /// No description provided for @toolFailureStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The tool could not be saved on this computer.'**
+  String get toolFailureStorage;
+
+  /// No description provided for @adbDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded by this app.'**
+  String get adbDownloaded;
+
+  /// No description provided for @guideComputerHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer'**
+  String get guideComputerHeading;
+
+  /// No description provided for @guidePhoneHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'On the phone'**
+  String get guidePhoneHeading;
+
+  /// No description provided for @guideToolsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app needs adb to talk to phones, and scrcpy to show their screens. Download them now, or skip this to use the ones already installed.'**
+  String get guideToolsBody;
 }
 
 class _AppLocalizationsDelegate

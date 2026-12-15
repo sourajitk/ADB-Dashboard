@@ -8,10 +8,13 @@ abstract interface class ScreenMirror {
 
 /// Launches [scrcpy](https://github.com/Genymobile/scrcpy) in its own window.
 final class ScrcpyMirror implements ScreenMirror {
-  const ScrcpyMirror({required this.adbPath});
+  const ScrcpyMirror({required this.adbPath, required this.downloadedPath});
 
   /// The adb that scrcpy should use, so that both talk to one server.
   final String? Function() adbPath;
+
+  /// The scrcpy the app downloaded, which is preferred, or null if none.
+  final String? Function() downloadedPath;
 
   @override
   Future<bool> start(String serial) async {
@@ -34,6 +37,10 @@ final class ScrcpyMirror implements ScreenMirror {
   }
 
   String? _locate() {
+    final downloaded = downloadedPath();
+    if (downloaded != null && File(downloaded).existsSync()) {
+      return downloaded;
+    }
     final isWindows = Platform.isWindows;
     final name = isWindows ? 'scrcpy.exe' : 'scrcpy';
     final folders = [

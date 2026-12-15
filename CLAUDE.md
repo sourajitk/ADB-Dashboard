@@ -27,6 +27,8 @@ During implementation:
 
 After editing, run the relevant verification commands in Section 20, inspect the diff, and report changes, tests actually run, unresolved issues, and any consequential assumptions. Never imply a command passed if it was not executed or did not succeed.
 
+After every change to the app's code, assets or dependencies, MUST also build the app and open it, so the change can be seen running. Build for the host platform (on macOS: `flutter build macos --release`) after the checks above pass, then open the built app (on macOS: `open -n "build/macos/Build/Products/Release/ADB Dashboard.app"`). If the build fails, fix it and say so instead of opening an old build. Do not kill an instance the user already has running; stop only one that you started. Changes that touch no app code (for example, this file or the README) do not need a build. If the app's saved data was cleared for a fresh start, opening it uses up the first-launch state, so ask first.
+
 ## 3. Architecture and separation of concerns
 
 For an existing application, preserve its architecture. For new features, prefer feature-oriented UI/data boundaries; add a domain layer only if justified.

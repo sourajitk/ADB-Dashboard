@@ -7,12 +7,19 @@ import '../../../shared/page_layout.dart';
 import '../../about/about_section.dart';
 import 'widgets/adb_card.dart';
 import 'widgets/appearance_card.dart';
+import 'widgets/guide_card.dart';
 import 'widgets/icon_cache_card.dart';
+import 'widgets/tools_card.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.services});
+  const SettingsScreen({
+    super.key,
+    required this.services,
+    required this.onShowGuide,
+  });
 
   final AppServices services;
+  final VoidCallback onShowGuide;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -26,6 +33,8 @@ class SettingsScreen extends StatelessWidget {
             children: [
               AppearanceCard(settings: services.settings),
               const SizedBox(height: AppDimensions.pageGap),
+              ToolsCard(tools: services.tools),
+              const SizedBox(height: AppDimensions.pageGap),
               AdbCard(
                 // Asks the new program for its version after a change.
                 key: ValueKey(services.settings.adbPath),
@@ -33,6 +42,8 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppDimensions.pageGap),
               IconCacheCard(icons: services.icons),
+              const SizedBox(height: AppDimensions.pageGap),
+              GuideCard(onShow: onShowGuide),
               const SizedBox(height: AppDimensions.pageGap),
               AboutSection(links: services.links),
             ],
