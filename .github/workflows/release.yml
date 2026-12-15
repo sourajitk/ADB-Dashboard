@@ -119,10 +119,19 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       # Universal by default; the script splits it into one app per CPU.
       - run: flutter build macos --release
+      # Optional: without the two secrets the apps are signed ad hoc.
+      - name: Import the signing certificate
+        env:
+          CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: tool/import_signing_certificate.sh "$RUNNER_TEMP"
       - name: Package
         env:
           VERSION: ${{ needs.check.outputs.version }}
         run: tool/package_macos.sh "$VERSION" dist
+      - name: Remove the signing certificate
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
       - uses: actions/upload-artifact@v7
         with:
           name: macos
