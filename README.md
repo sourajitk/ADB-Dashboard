@@ -60,6 +60,29 @@ flutter analyze --fatal-infos --fatal-warnings
 flutter test
 ```
 
+### Windows downloads
+
+- **Setup EXE:** installs ADB Dashboard for the current user or for all users,
+  adds a Start menu shortcut, and supports removal in Settings > Apps. Setup
+  includes the Visual C++ runtime alongside the installed app. The wizard is
+  adapted from Uptime.
+- **Portable ZIP:** extract the entire archive and run `adb_dashboard.exe`.
+  The portable build requires the Microsoft Visual C++ Redistributable.
+
+Both downloads are available for x64 and ARM64. To build the setup EXE locally
+with PowerShell 7 and the .NET 10 SDK, run the commands below after
+`flutter pub get`. Use `x64` for an x64 Flutter build and `arm64` for an
+ARM64 build. Set the version to match `pubspec.yaml`.
+
+```powershell
+$arch = 'arm64'
+$version = '1.0.2'
+flutter build windows --release
+New-Item -ItemType Directory -Force dist | Out-Null
+Compress-Archive -Path "build/windows/$arch/runner/Release/*" -DestinationPath "dist/adb-dashboard-$version-windows-$arch.zip" -Force
+./tool/package_windows_setup.ps1 -Architecture $arch -Version $version -PortableZip "dist/adb-dashboard-$version-windows-$arch.zip"
+```
+
 ## Downloaded tools
 
 Nothing is downloaded until you ask for it, and the app never checks for

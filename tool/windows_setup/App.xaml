@@ -1,0 +1,4 @@
+<!-- Adapted from Uptime's installer. See LICENSE and NOTICE. -->
+<Application x:Class="AdbDashboardSetup.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"/>

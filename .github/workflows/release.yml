@@ -92,6 +92,9 @@ jobs:
       - uses: ./.github/actions/setup-flutter
       - run: flutter pub get --enforce-lockfile
       - run: flutter build windows --release
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
       # Fails if the build is for the wrong CPU, as the folder is named by it.
       - name: Package
         shell: pwsh
@@ -103,6 +106,27 @@ jobs:
           $name = "adb-dashboard-$env:VERSION-windows-$env:ARCH"
           Compress-Archive -Path "build/windows/$env:ARCH/runner/Release/*" `
             -DestinationPath "dist/$name.zip"
+          ./tool/package_windows_setup.ps1 -Architecture $env:ARCH -Version $env:VERSION `
+            -PortableZip "dist/$name.zip"
+      - name: Smoke-test setup
+        shell: pwsh
+        env:
+          ARCH: ${{ matrix.arch }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          $setup = Resolve-Path "dist/adb-dashboard-$env:VERSION-windows-$env:ARCH-setup.exe"
+          $target = Join-Path $env:RUNNER_TEMP "ADB Dashboard setup test"
+          $result = Start-Process $setup -ArgumentList "/silent /currentuser /dir=`"$target`"" -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "Setup exited with $($result.ExitCode)." }
+          $result = Start-Process $setup -ArgumentList '/silent /currentuser' -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "Upgrade exited with $($result.ExitCode)." }
+          foreach ($path in @('app/adb_dashboard.exe', 'app/flutter_windows.dll', 'app/data/app.so',
+                              'app/msvcp140.dll', 'Uninstall.exe')) {
+            if (!(Test-Path -LiteralPath (Join-Path $target $path))) { throw "Setup omitted $path." }
+          }
+          $result = Start-Process (Join-Path $target 'Uninstall.exe') -ArgumentList '/silent /uninstall /currentuser' -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "Uninstall exited with $($result.ExitCode)." }
+          if (Test-Path -LiteralPath $target) { throw "Uninstall left the installation folder." }
       - uses: actions/upload-artifact@v7
         with:
           name: windows-${{ matrix.arch }}
@@ -158,8 +182,10 @@ jobs:
 
             - **macOS:** after the first blocked launch, open System Settings,
               then Privacy & Security, and choose Open Anyway.
-            - **Windows:** SmartScreen may ask you to confirm. The app also
-              needs the Microsoft Visual C++ Redistributable.
+            - **Windows:** Choose the setup EXE to install, or extract the
+              portable ZIP and launch `adb_dashboard.exe`. The portable ZIP
+              requires the Microsoft Visual C++ Redistributable. SmartScreen
+              may ask you to confirm.
             - **All systems:** `adb` must be installed.
         run: |
           cd dist

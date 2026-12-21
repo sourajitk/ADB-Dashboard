@@ -1,7 +1,7 @@
 /// Facts shown on the About page.
 abstract final class AboutInfo {
   /// Must match the version in `pubspec.yaml`; a test checks this.
-  static const String version = '1.0.1';
+  static const String version = '1.0.2';
 
   static const String author = 'Sourajit Karmakar';
 
