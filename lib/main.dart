@@ -8,6 +8,7 @@ import 'app/services.dart';
 import 'core/adb/command_log.dart';
 import 'core/adb/process_adb_client.dart';
 import 'core/app_directories.dart';
+import 'features/about/app_updates.dart';
 import 'features/about/link_opener.dart';
 import 'features/apps/data/helper_file.dart';
 import 'features/apps/data/icon_cache.dart';
@@ -54,6 +55,7 @@ Future<void> main() async {
     ),
     savedCommands: PreferencesCommandStore(SharedPreferencesAsync()),
     tools: tools,
+    appUpdates: AppUpdates(fetchText),
   );
   runApp(AdbDashboardApp(services: services));
 }

@@ -1,5 +1,6 @@
 import '../core/adb/adb_client.dart';
 import '../core/adb/command_log.dart';
+import '../features/about/app_updates.dart';
 import '../features/about/link_opener.dart';
 import '../features/apps/data/app_catalog.dart';
 import '../features/apps/data/app_repository.dart';
@@ -32,6 +33,7 @@ final class AppServices {
     required this.mirror,
     required this.savedCommands,
     required this.tools,
+    required this.appUpdates,
   }) : devices = DeviceRepository(adb),
        apps = AppRepository(adb),
        catalog = AppCatalog(AppRepository(adb), DeviceHelper(adb, appHelper)),
@@ -58,6 +60,7 @@ final class AppServices {
   final ScreenMirror mirror;
   final SavedCommandStore savedCommands;
   final ToolsController tools;
+  final AppUpdates appUpdates;
 
   final DeviceRepository devices;
   final AppRepository apps;

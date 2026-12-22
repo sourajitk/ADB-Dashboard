@@ -45,7 +45,7 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: AppDimensions.pageGap),
               GuideCard(onShow: onShowGuide),
               const SizedBox(height: AppDimensions.pageGap),
-              AboutSection(links: services.links),
+              AboutSection(links: services.links, updates: services.appUpdates),
             ],
           ),
         ),

@@ -83,6 +83,12 @@ Compress-Archive -Path "build/windows/$arch/runner/Release/*" -DestinationPath "
 ./tool/package_windows_setup.ps1 -Architecture $arch -Version $version -PortableZip "dist/adb-dashboard-$version-windows-$arch.zip"
 ```
 
+## App updates
+
+**Check for app updates** in Settings asks GitHub for the latest release of
+this app. If it is newer, a button opens its page in the browser, where it can
+be downloaded; the app does not replace itself.
+
 ## Downloaded tools
 
 Nothing is downloaded until you ask for it, and the app never checks for

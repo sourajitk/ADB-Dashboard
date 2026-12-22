@@ -5,6 +5,7 @@ import 'package:adb_dashboard/app/app.dart';
 import 'package:adb_dashboard/app/services.dart';
 import 'package:adb_dashboard/core/adb/adb_client.dart';
 import 'package:adb_dashboard/core/adb/command_log.dart';
+import 'package:adb_dashboard/features/about/app_updates.dart';
 import 'package:adb_dashboard/features/about/link_opener.dart';
 import 'package:adb_dashboard/features/apps/data/icon_cache.dart';
 import 'package:adb_dashboard/features/batch/data/saved_command_store.dart';
@@ -144,6 +145,7 @@ Future<void> pumpApp(
   /// not loaded, so no first-launch guide is shown.
   MemorySettingsStore? settingsStore,
   ToolsController? tools,
+  AppUpdates? appUpdates,
   FileDialogs? dialogs,
   FakeAdbClient? adb,
 }) async {
@@ -170,6 +172,7 @@ Future<void> pumpApp(
         mirror: _NoMirror(),
         savedCommands: MemoryCommandStore(),
         tools: tools ?? fakeTools(),
+        appUpdates: appUpdates ?? AppUpdates((_) async => '{}'),
       ),
     ),
   );

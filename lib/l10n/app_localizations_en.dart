@@ -1072,6 +1072,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenses => 'Open source licenses';
 
   @override
+  String get appUpdateCheck => 'Check for app updates';
+
+  @override
+  String get appUpdateGet => 'Get the update';
+
+  @override
+  String get appUpToDate => 'You have the latest version.';
+
+  @override
+  String get appUpdateFailed =>
+      'Could not check for updates. Check your connection and try again.';
+
+  @override
   String get linkFailed => 'The link could not be opened.';
 
   @override

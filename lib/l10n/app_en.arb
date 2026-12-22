@@ -626,6 +626,10 @@
   "sourceCode": "Source code",
   "appDescription": "Connect, inspect and control your Android devices from your computer.",
   "licenses": "Open source licenses",
+  "appUpdateCheck": "Check for app updates",
+  "appUpdateGet": "Get the update",
+  "appUpToDate": "You have the latest version.",
+  "appUpdateFailed": "Could not check for updates. Check your connection and try again.",
   "linkFailed": "The link could not be opened.",
   "appVersion": "Version {version}",
   "@appVersion": {

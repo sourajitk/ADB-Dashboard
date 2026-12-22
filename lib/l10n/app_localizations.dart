@@ -1966,6 +1966,30 @@ abstract class AppLocalizations {
   /// **'Open source licenses'**
   String get licenses;
 
+  /// No description provided for @appUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for app updates'**
+  String get appUpdateCheck;
+
+  /// No description provided for @appUpdateGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the update'**
+  String get appUpdateGet;
+
+  /// No description provided for @appUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version.'**
+  String get appUpToDate;
+
+  /// No description provided for @appUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for updates. Check your connection and try again.'**
+  String get appUpdateFailed;
+
   /// No description provided for @linkFailed.
   ///
   /// In en, this message translates to:
