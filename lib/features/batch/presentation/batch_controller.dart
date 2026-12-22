@@ -1,7 +1,9 @@
 import '../../../core/adb/adb_client.dart';
 import '../../../core/safe_change_notifier.dart';
+import '../../../core/transfer.dart';
 import '../../../shared/file_name.dart';
-import '../../apps/data/app_repository.dart';
+import '../../apps/data/apk_installer.dart';
+import '../../apps/domain/apk_install.dart';
 import '../../devices/domain/device.dart';
 import '../../overview/data/device_info_repository.dart';
 import '../data/saved_command_store.dart';
@@ -10,12 +12,12 @@ import '../domain/batch.dart';
 /// Runs one action across several devices and keeps saved commands.
 final class BatchController extends SafeChangeNotifier {
   BatchController({
-    required this._apps,
+    required this._installer,
     required this._device,
     required this._store,
   });
 
-  final AppRepository _apps;
+  final ApkInstaller _installer;
   final DeviceInfoRepository _device;
   final SavedCommandStore _store;
 
@@ -27,6 +29,15 @@ final class BatchController extends SafeChangeNotifier {
   List<SavedCommand> get saved => _saved;
   List<BatchResult> get results => List.unmodifiable(_results.values);
   bool get isRunning => _isRunning;
+
+  /// How much of the run is done on all devices together, from 0 to 1, or
+  /// null when that cannot be measured.
+  double? get fraction {
+    final fractions = [for (final r in _results.values) ?r.fraction];
+    return fractions.isEmpty || fractions.length < _results.length
+        ? null
+        : fractions.reduce((a, b) => a + b) / fractions.length;
+  }
 
   /// Online devices take part unless the user unticks them.
   bool isSelected(Device device) =>
@@ -86,30 +97,62 @@ final class BatchController extends SafeChangeNotifier {
     } on AdbException catch (error) {
       result = _result(device, BatchStatus.failed, error.detail);
     }
-    _results = {..._results, device.serial: result};
-    notifyListeners();
+    _show(result);
   }
 
   /// Installs one after another, as a device installs one at a time anyway.
   /// An APK that fails does not stop the ones after it.
   Future<BatchResult> _install(Device device, List<String> apks) async {
-    final installs = <ApkInstall>[];
-    for (final apk in apks) {
-      final name = fileName(apk);
+    final installs = [for (final apk in apks) ApkInstall(fileName(apk))];
+    void update(
+      int index,
+      ApkPhase phase, {
+      CopyStats? stats,
+      AdbException? error,
+    }) {
+      installs[index] = ApkInstall(
+        installs[index].fileName,
+        phase: phase,
+        stats: stats,
+        error: error,
+      );
+      _show(_installResult(device, BatchStatus.running, installs));
+    }
+
+    for (final (index, apk) in apks.indexed) {
       try {
-        await _apps.install(device.serial, apk);
-        installs.add(ApkInstall(name));
+        await _installer.install(
+          device.serial,
+          apk,
+          onProgress: (phase, [stats]) => update(index, phase, stats: stats),
+        );
+        update(index, ApkPhase.done);
       } on AdbException catch (error) {
-        installs.add(ApkInstall(name, error: error.detail));
+        update(index, ApkPhase.failed, error: error);
       }
     }
-    final hasFailed = installs.any((install) => install.error != null);
-    return BatchResult(
-      serial: device.serial,
-      deviceName: device.name,
-      status: hasFailed ? BatchStatus.failed : BatchStatus.succeeded,
-      installs: List.unmodifiable(installs),
+    final hasFailed = installs.any((i) => i.phase == ApkPhase.failed);
+    return _installResult(
+      device,
+      hasFailed ? BatchStatus.failed : BatchStatus.succeeded,
+      installs,
     );
+  }
+
+  BatchResult _installResult(
+    Device device,
+    BatchStatus status,
+    List<ApkInstall> installs,
+  ) => BatchResult(
+    serial: device.serial,
+    deviceName: device.name,
+    status: status,
+    installs: List.unmodifiable(installs),
+  );
+
+  void _show(BatchResult result) {
+    _results = {..._results, result.serial: result};
+    notifyListeners();
   }
 
   Future<BatchResult> _perform(

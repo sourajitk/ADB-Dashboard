@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/transfer.dart';
+import '../l10n/app_localizations.dart';
 import 'byte_size.dart';
 import 'l10n.dart';
 import 'monospace.dart';
@@ -29,28 +30,27 @@ class TransferStatus extends StatelessWidget {
                   : l10n.copying(name),
             ),
             if (stats != null)
-              Text(_describe(context, stats), style: monospace),
+              Text(describeCopy(l10n, stats), style: monospace),
           ],
         ),
         LinearProgressIndicator(value: stats?.fraction),
       ],
     );
   }
+}
 
-  /// "24 MB of 38 MB · 11 MB/s", with whatever is known.
-  String _describe(BuildContext context, CopyStats stats) {
-    final l10n = context.l10n;
-    final copied = formatBytes(l10n, stats.copied);
-    final amount = switch (stats.total) {
-      final total? => l10n.copiedOfTotal(copied, formatBytes(l10n, total)),
-      null => copied,
-    };
-    final speed = stats.bytesPerSecond;
-    return speed == null
-        ? amount
-        : l10n.transferStats(
-            amount,
-            l10n.perSecond(formatBytes(l10n, speed.round())),
-          );
-  }
+/// "24 MB of 38 MB · 11 MB/s", with whatever is known.
+String describeCopy(AppLocalizations l10n, CopyStats stats) {
+  final copied = formatBytes(l10n, stats.copied);
+  final amount = switch (stats.total) {
+    final total? => l10n.copiedOfTotal(copied, formatBytes(l10n, total)),
+    null => copied,
+  };
+  final speed = stats.bytesPerSecond;
+  return speed == null
+      ? amount
+      : l10n.transferStats(
+          amount,
+          l10n.perSecond(formatBytes(l10n, speed.round())),
+        );
 }

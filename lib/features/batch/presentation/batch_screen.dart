@@ -24,23 +24,44 @@ class BatchScreen extends StatefulWidget {
 }
 
 class _BatchScreenState extends State<BatchScreen> {
-  late final BatchController _batch;
+  final _resultsKey = GlobalKey();
+  bool _wasRunning = false;
+
+  BatchController get _batch => widget.services.batch;
 
   @override
   void initState() {
     super.initState();
-    _batch = BatchController(
-      apps: widget.services.apps,
-      device: widget.services.deviceInfo,
-      store: widget.services.savedCommands,
-    );
     _batch.load().ignore();
+    _wasRunning = _batch.isRunning;
+    _batch.addListener(_revealResults);
   }
 
   @override
   void dispose() {
-    _batch.dispose();
+    _batch.removeListener(_revealResults);
     super.dispose();
+  }
+
+  /// Scrolls to the results when a run starts, as they can be out of sight
+  /// and may ask the user to do something on the phone.
+  void _revealResults() {
+    final hasStarted = _batch.isRunning && !_wasRunning;
+    _wasRunning = _batch.isRunning;
+    if (!hasStarted) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final results = _resultsKey.currentContext;
+      if (results != null) {
+        Scrollable.ensureVisible(
+          results,
+          duration: MediaQuery.disableAnimationsOf(results)
+              ? Duration.zero
+              : const Duration(milliseconds: 300),
+        ).ignore();
+      }
+    });
   }
 
   @override
@@ -50,32 +71,37 @@ class _BatchScreenState extends State<BatchScreen> {
       spacing: AppDimensions.pageGap,
       children: [
         PageHeader(title: context.l10n.navBatch),
-        if (_batch.isRunning) const LinearProgressIndicator(),
+        if (_batch.isRunning) LinearProgressIndicator(value: _batch.fraction),
         Expanded(
-          child: ListView(
-            children: [
-              AdaptiveGrid(
-                // Narrower cards would cut off the four action segments.
-                minItemWidth: 560,
-                children: [
-                  DeviceChoiceCard(
-                    batch: _batch,
-                    devices: widget.devices.devices,
-                  ),
-                  ActionCard(
-                    batch: _batch,
-                    devices: widget.devices.devices,
-                    dialogs: widget.services.dialogs,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppDimensions.pageGap),
-              SavedCommandsCard(batch: _batch, devices: widget.devices),
-              if (_batch.results.isNotEmpty) ...[
+          // Not a lazy list: the results must exist to be scrolled to.
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AdaptiveGrid(
+                  // Narrower cards would cut off the four action segments.
+                  minItemWidth: 560,
+                  children: [
+                    DeviceChoiceCard(
+                      batch: _batch,
+                      devices: widget.devices.devices,
+                    ),
+                    ActionCard(
+                      batch: _batch,
+                      devices: widget.devices.devices,
+                      dialogs: widget.services.dialogs,
+                    ),
+                  ],
+                ),
                 const SizedBox(height: AppDimensions.pageGap),
-                ResultsCard(results: _batch.results),
+                // Next to the button that starts a run, not below the fold.
+                if (_batch.results.isNotEmpty) ...[
+                  ResultsCard(key: _resultsKey, results: _batch.results),
+                  const SizedBox(height: AppDimensions.pageGap),
+                ],
+                SavedCommandsCard(batch: _batch, devices: widget.devices),
               ],
-            ],
+            ),
           ),
         ),
       ],

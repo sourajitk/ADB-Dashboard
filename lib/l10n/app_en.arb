@@ -443,32 +443,45 @@
       }
     }
   },
-  "apkInstalled": "{name}: installed",
-  "@apkInstalled": {
+  "apkWaiting": "Waiting",
+  "apkCopying": "Copying to the phone…",
+  "apkCopyingStats": "Copying to the phone · {stats}",
+  "@apkCopyingStats": {
     "placeholders": {
-      "name": {
+      "stats": {
         "type": "String"
       }
     }
   },
-  "apkFailed": "{name}: failed. {detail}",
-  "@apkFailed": {
+  "apkTakingLong": "Still installing. Check the phone: it may be asking you to confirm.",
+  "apkConfirm": "Confirm the installation on the phone.",
+  "apkInstalled": "Installed",
+  "installingOfMany": "Installing {index} of {count}",
+  "@installingOfMany": {
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "apksFailed": "{failed} of {total} failed",
-  "@apksFailed": {
-    "placeholders": {
-      "failed": {
+      "index": {
         "type": "int"
       },
-      "total": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "installedAll": "{count, plural, =1{Installed} other{All {count} installed}}",
+  "@installedAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "installedSome": "{installed} installed, {failed} failed",
+  "@installedSome": {
+    "placeholders": {
+      "installed": {
+        "type": "int"
+      },
+      "failed": {
         "type": "int"
       }
     }

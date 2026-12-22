@@ -1678,23 +1678,59 @@ abstract class AppLocalizations {
   /// **'Remove {name}'**
   String removeApk(String name);
 
+  /// No description provided for @apkWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get apkWaiting;
+
+  /// No description provided for @apkCopying.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying to the phone…'**
+  String get apkCopying;
+
+  /// No description provided for @apkCopyingStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying to the phone · {stats}'**
+  String apkCopyingStats(String stats);
+
+  /// No description provided for @apkTakingLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Still installing. Check the phone: it may be asking you to confirm.'**
+  String get apkTakingLong;
+
+  /// No description provided for @apkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the installation on the phone.'**
+  String get apkConfirm;
+
   /// No description provided for @apkInstalled.
   ///
   /// In en, this message translates to:
-  /// **'{name}: installed'**
-  String apkInstalled(String name);
+  /// **'Installed'**
+  String get apkInstalled;
 
-  /// No description provided for @apkFailed.
+  /// No description provided for @installingOfMany.
   ///
   /// In en, this message translates to:
-  /// **'{name}: failed. {detail}'**
-  String apkFailed(String name, String detail);
+  /// **'Installing {index} of {count}'**
+  String installingOfMany(int index, int count);
 
-  /// No description provided for @apksFailed.
+  /// No description provided for @installedAll.
   ///
   /// In en, this message translates to:
-  /// **'{failed} of {total} failed'**
-  String apksFailed(int failed, int total);
+  /// **'{count, plural, =1{Installed} other{All {count} installed}}'**
+  String installedAll(int count);
+
+  /// No description provided for @installedSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{installed} installed, {failed} failed'**
+  String installedSome(int installed, int failed);
 
   /// No description provided for @commandLabel.
   ///

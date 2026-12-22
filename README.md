@@ -31,7 +31,8 @@ Material 3.
   - **Performance:** CPU, plus memory and frame rate of the app on screen, over
     the last minute, and the busiest processes.
 - **Batch:** install one or more APKs, run a command, take screenshots or
-  reboot across several devices, with saved commands.
+  reboot across several devices, with saved commands. Shows how far each APK
+  is, and when the phone waits for you to confirm.
 - **First launch:** a guide to getting a phone ready and connected, with a
   section for downloading adb and scrcpy. Settings can show it again.
 - **Tools:** downloads the latest adb and scrcpy and checks for newer

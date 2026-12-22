@@ -1,10 +1,12 @@
 import 'package:adb_dashboard/core/adb/adb_client.dart';
-import 'package:adb_dashboard/features/apps/data/app_repository.dart';
+import 'package:adb_dashboard/features/apps/data/apk_installer.dart';
+import 'package:adb_dashboard/features/apps/domain/apk_install.dart';
 import 'package:adb_dashboard/features/batch/domain/batch.dart';
 import 'package:adb_dashboard/features/batch/presentation/batch_controller.dart';
 import 'package:adb_dashboard/features/controls/data/controls_repository.dart';
 import 'package:adb_dashboard/features/controls/domain/controls.dart';
 import 'package:adb_dashboard/features/devices/domain/device.dart';
+import 'package:adb_dashboard/features/files/data/file_repository.dart';
 import 'package:adb_dashboard/features/overview/data/device_info_repository.dart';
 import 'package:adb_dashboard/features/overview/data/info_parsers.dart';
 import 'package:adb_dashboard/features/overview/presentation/screen_recorder.dart';
@@ -214,7 +216,10 @@ void main() {
   group('batch', () {
     BatchController build(FakeAdbClient adb, MemoryCommandStore store) =>
         BatchController(
-          apps: AppRepository(adb),
+          installer: ApkInstaller(
+            adb,
+            FileRepository(adb, localSize: (_) async => 100),
+          ),
           device: DeviceInfoRepository(adb),
           store: store,
         );
@@ -239,11 +244,19 @@ void main() {
 
     test('installs every APK even if one of them fails', () async {
       final adb = FakeAdbClient(
-        (command) => command.endsWith('b.apk')
-            ? const AdbOutput(exitCode: 1, stderr: 'too old')
-            : const AdbOutput(),
+        (command) => switch (command) {
+          _ when command.contains("b.apk'; pm install") => const AdbOutput(
+            stdout: 'Failure [INSTALL_FAILED_OLDER_SDK]',
+          ),
+          _ when command.contains('pm install') => const AdbOutput(
+            stdout: 'Success',
+          ),
+          _ => const AdbOutput(),
+        },
       );
       final batch = build(adb, MemoryCommandStore());
+      final fractions = <double?>[];
+      batch.addListener(() => fractions.add(batch.fraction));
 
       await batch.run(
         BatchAction.installApk,
@@ -251,11 +264,6 @@ void main() {
         apks: ['/x/a.apk', '/x/b.apk', r'C:\y\c.apk'],
       );
 
-      expect(adb.commands, [
-        '-s one install -r /x/a.apk',
-        '-s one install -r /x/b.apk',
-        r'-s one install -r C:\y\c.apk',
-      ]);
       final result = batch.results.single;
       expect(result.status, BatchStatus.failed);
       expect(
@@ -263,9 +271,17 @@ void main() {
         ['a.apk', 'b.apk', 'c.apk'],
       );
       expect(
-        [for (final install in result.installs) install.error],
-        [null, contains('too old'), null],
+        [for (final install in result.installs) install.phase],
+        [ApkPhase.done, ApkPhase.failed, ApkPhase.done],
       );
+      expect(result.installs[1].error?.detail, contains('OLDER_SDK'));
+      final measured = fractions.nonNulls.toList();
+      expect(measured, [...measured]..sort(), reason: 'never goes back');
+      expect(measured.last, 1);
+      // Nothing stays behind on the device.
+      final made = adb.commands.where((c) => c.contains('mkdir')).length;
+      final removed = adb.commands.where((c) => c.contains('rm -rf')).length;
+      expect((made, removed), (3, 3));
       batch.dispose();
     });
 

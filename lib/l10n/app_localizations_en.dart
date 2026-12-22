@@ -884,18 +884,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String apkInstalled(String name) {
-    return '$name: installed';
+  String get apkWaiting => 'Waiting';
+
+  @override
+  String get apkCopying => 'Copying to the phone…';
+
+  @override
+  String apkCopyingStats(String stats) {
+    return 'Copying to the phone · $stats';
   }
 
   @override
-  String apkFailed(String name, String detail) {
-    return '$name: failed. $detail';
+  String get apkTakingLong =>
+      'Still installing. Check the phone: it may be asking you to confirm.';
+
+  @override
+  String get apkConfirm => 'Confirm the installation on the phone.';
+
+  @override
+  String get apkInstalled => 'Installed';
+
+  @override
+  String installingOfMany(int index, int count) {
+    return 'Installing $index of $count';
   }
 
   @override
-  String apksFailed(int failed, int total) {
-    return '$failed of $total failed';
+  String installedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All $count installed',
+      one: 'Installed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String installedSome(int installed, int failed) {
+    return '$installed installed, $failed failed';
   }
 
   @override

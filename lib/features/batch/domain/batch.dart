@@ -1,17 +1,9 @@
+import '../../apps/domain/apk_install.dart';
+
 /// What a batch run does on each selected device.
 enum BatchAction { installApk, runCommand, screenshot, reboot }
 
 enum BatchStatus { running, succeeded, failed }
-
-/// How installing one APK on one device went.
-final class ApkInstall {
-  const ApkInstall(this.fileName, {this.error});
-
-  final String fileName;
-
-  /// adb's message if it failed, else null.
-  final String? error;
-}
 
 final class BatchResult {
   const BatchResult({
@@ -31,6 +23,13 @@ final class BatchResult {
 
   /// One entry per APK, for [BatchAction.installApk].
   final List<ApkInstall> installs;
+
+  /// How much of the installing is done, from 0 to 1, or null for the other
+  /// actions, which cannot be measured.
+  double? get fraction => installs.isEmpty
+      ? null
+      : installs.fold<double>(0, (sum, i) => sum + i.fraction) /
+            installs.length;
 }
 
 /// A shell command the user keeps for reuse.

@@ -406,11 +406,21 @@ void main() {
   testWidgets('installs several chosen APKs', (tester) async {
     final dialogs = FakeDialogs(pickedFiles: ['/x/a.apk', '/x/b.apk']);
     final adb = FakeAdbClient(
-      (command) => command.endsWith('c.apk')
-          ? const AdbOutput(exitCode: 1, stderr: 'too old')
-          : respondWithFixtures(command),
+      (command) => switch (command) {
+        _ when !command.contains('pm install') => respondWithFixtures(command),
+        _ when command.contains('c.apk') => const AdbOutput(
+          exitCode: 1,
+          stderr: 'too old',
+        ),
+        _ => const AdbOutput(stdout: 'Success'),
+      },
     );
-    await pumpApp(tester, dialogs: dialogs, adb: adb);
+    await pumpApp(
+      tester,
+      dialogs: dialogs,
+      adb: adb,
+      size: const Size(900, 600),
+    );
     await openPage(tester, 'Batch');
 
     await tester.tap(find.text('Choose APKs'));
@@ -427,20 +437,29 @@ void main() {
 
     await tester.ensureVisible(find.text('Run on 1 device'));
     await tester.tap(find.text('Run on 1 device'));
-    await tester.pumpAndSettle();
-    expect(adb.commands.where((c) => c.contains(' install ')), [
-      '-s emulator-5554 install -r /x/b.apk',
-      '-s emulator-5554 install -r /y/c.apk',
+    // Measuring the chosen files is real file access.
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump();
+    }
+    expect(adb.commands.where((c) => c.contains(' push ')), [
+      contains('/x/b.apk'),
+      contains('/y/c.apk'),
     ]);
-    expect(find.text('1 of 2 failed'), findsOneWidget);
+    expect(find.text('1 installed, 1 failed'), findsOneWidget);
+    expect(find.text('Installed'), findsOneWidget);
+    expect(find.textContaining('too old'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('View log'));
-    await tester.tap(find.text('View log'));
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining('b.apk: installed\nc.apk: failed.'),
-      findsOneWidget,
-    );
+    // A small window scrolls down to it.
+    final outcome = tester.getRect(find.text('1 installed, 1 failed'));
+    expect(outcome.bottom, lessThan(600));
+
+    // The outcome is still there after looking at another page.
+    await openPage(tester, 'Devices');
+    await openPage(tester, 'Batch');
+    expect(find.text('1 installed, 1 failed'), findsOneWidget);
     await closeApp(tester);
   });
 

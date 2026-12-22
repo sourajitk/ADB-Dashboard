@@ -7,6 +7,9 @@ final class FakeAdbClient implements AdbClient {
   FakeAdbClient([this.respond = _empty]);
 
   AdbOutput Function(String command) respond;
+
+  /// Keeps a command running until the future it gives completes.
+  Future<void>? Function(String command)? hold;
   final List<String> commands = [];
   final List<StreamController<String>> streams = [];
   bool isClosed = false;
@@ -21,6 +24,7 @@ final class FakeAdbClient implements AdbClient {
   }) async {
     final command = arguments.join(' ');
     commands.add(command);
+    await hold?.call(command);
     return respond(command);
   }
 

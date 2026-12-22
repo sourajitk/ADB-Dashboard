@@ -2,12 +2,14 @@ import '../core/adb/adb_client.dart';
 import '../core/adb/command_log.dart';
 import '../features/about/app_updates.dart';
 import '../features/about/link_opener.dart';
+import '../features/apps/data/apk_installer.dart';
 import '../features/apps/data/app_catalog.dart';
 import '../features/apps/data/app_repository.dart';
 import '../features/apps/data/device_helper.dart';
 import '../features/apps/data/icon_cache.dart';
 import '../features/apps/data/icon_repository.dart';
 import '../features/batch/data/saved_command_store.dart';
+import '../features/batch/presentation/batch_controller.dart';
 import '../features/controls/data/controls_repository.dart';
 import '../features/devices/data/device_repository.dart';
 import '../features/files/data/file_repository.dart';
@@ -43,6 +45,11 @@ final class AppServices {
        controls = ControlsRepository(adb),
        performance = PerformanceRepository(adb) {
     recorder = ScreenRecorder(deviceInfo);
+    batch = BatchController(
+      installer: ApkInstaller(adb, files),
+      device: deviceInfo,
+      store: savedCommands,
+    );
     _useDownloadedAdb();
     tools.addListener(_useDownloadedAdb);
   }
@@ -73,4 +80,7 @@ final class AppServices {
 
   /// Lives as long as the app, so recordings survive page changes.
   late final ScreenRecorder recorder;
+
+  /// Likewise, so that a run and its progress survive page changes.
+  late final BatchController batch;
 }
