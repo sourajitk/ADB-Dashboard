@@ -1,5 +1,6 @@
 import 'dart:ui' show AppExitResponse;
 
+import 'package:adb_dashboard/app/dimensions.dart';
 import 'package:adb_dashboard/app/theme.dart';
 import 'package:adb_dashboard/core/adb/adb_client.dart';
 import 'package:adb_dashboard/features/about/about_info.dart';
@@ -121,6 +122,33 @@ void main() {
 
     expect(response, AppExitResponse.exit);
     expect(adb.isClosed, isTrue);
+    await closeApp(tester);
+  });
+
+  testWidgets('highlights only the pill of Settings on hover', (tester) async {
+    await pumpApp(tester);
+    final label = find.text('Settings');
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(label));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final pill = tester.getRect(
+      find.ancestor(
+        of: find.byIcon(Icons.settings_outlined),
+        matching: find.byType(Ink),
+      ),
+    );
+    final colors = Theme.of(tester.element(label)).colorScheme;
+    final hover = colors.primary.withValues(alpha: 0.04);
+    final ink = Material.of(tester.element(label)) as RenderBox;
+    expect(ink, paints..rrect(rrect: appRadius.toRRect(pill), color: hover));
+    expect(ink, isNot(paints..circle(color: hover)));
+
+    await tester.tap(label);
+    await tester.pump();
+    expect(find.text('Appearance'), findsOneWidget);
     await closeApp(tester);
   });
 

@@ -63,6 +63,7 @@ class _SettingsButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   static const Size _indicator = Size(56, 32);
+  static const double _inset = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -74,15 +75,18 @@ class _SettingsButton extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: isSelected,
-        child: InkWell(
+        child: _PillInk(
           onTap: onPressed,
-          borderRadius: appRadius,
+          // The colors NavigationRail gives its destinations.
+          hoverColor: colors.primary.withValues(alpha: 0.04),
+          splashColor: colors.primary.withValues(alpha: 0.12),
           child: Padding(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(_inset),
             child: Column(
               spacing: 4,
               children: [
-                Container(
+                // Ink, so that the highlight is painted over it.
+                Ink(
                   width: _indicator.width,
                   height: _indicator.height,
                   decoration: BoxDecoration(
@@ -107,4 +111,28 @@ class _SettingsButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Taps count on the whole button, but the highlight covers only the pill
+/// around the icon, as on the destinations above.
+class _PillInk extends InkResponse {
+  const _PillInk({
+    super.onTap,
+    super.hoverColor,
+    super.splashColor,
+    super.child,
+  }) : super(
+         containedInkWell: true,
+         highlightShape: BoxShape.rectangle,
+         borderRadius: appRadius,
+       );
+
+  @override
+  RectCallback getRectCallback(RenderBox referenceBox) =>
+      () => Rect.fromLTWH(
+        (referenceBox.size.width - _SettingsButton._indicator.width) / 2,
+        _SettingsButton._inset,
+        _SettingsButton._indicator.width,
+        _SettingsButton._indicator.height,
+      );
 }
