@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../../core/atomic_write.dart';
+
 /// Keeps app icons between launches. Entries are grouped by a [folder] per
 /// Android build and named `package@versionCode`, so that an app update or a
-/// system update fetches a fresh icon. An empty entry means "has no icon".
+/// system update fetches a fresh icon.
 ///
 /// A cache that cannot be read or written only makes loading slower, so
 /// implementations do not report such failures.
@@ -38,9 +40,7 @@ final class DiskIconCache implements IconCache {
   @override
   Future<void> write(String folder, String key, Uint8List bytes) async {
     try {
-      final file = _file(folder, key);
-      await file.parent.create(recursive: true);
-      await file.writeAsBytes(bytes);
+      await writeAtomically(_file(folder, key), bytes);
     } on FileSystemException {
       return;
     }

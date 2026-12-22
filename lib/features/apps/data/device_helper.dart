@@ -34,15 +34,22 @@ final class HelperSession {
 
   /// Returns what the helper printed. Arguments reach a shell, so only plain
   /// words such as package names are accepted.
-  Future<String> run(List<String> arguments) {
+  Future<String> run(List<String> arguments) =>
+      _adb.shell(_serial, _command(arguments));
+
+  /// Like [run], but a helper that crashed still gives what it had printed.
+  Future<AdbOutput> runPartly(
+    List<String> arguments, {
+    required Duration timeout,
+  }) =>
+      _adb.run(['-s', _serial, 'shell', _command(arguments)], timeout: timeout);
+
+  String _command(List<String> arguments) {
     if (!arguments.every(_safeArgument.hasMatch)) {
       throw ArgumentError.value(arguments, 'arguments', 'Not plain words');
     }
-    return _adb.shell(
-      _serial,
-      'CLASSPATH=$_remote app_process /system/bin $_class '
-      '${arguments.join(' ')}',
-    );
+    return 'CLASSPATH=$_remote app_process /system/bin $_class '
+        '${arguments.join(' ')}';
   }
 
   Future<void> close() async {
