@@ -77,7 +77,7 @@ ARM64 build. Set the version to match `pubspec.yaml`.
 
 ```powershell
 $arch = 'arm64'
-$version = '1.0.4'
+$version = '1.0.5'
 flutter build windows --release
 New-Item -ItemType Directory -Force dist | Out-Null
 Compress-Archive -Path "build/windows/$arch/runner/Release/*" -DestinationPath "dist/adb-dashboard-$version-windows-$arch.zip" -Force
@@ -90,7 +90,7 @@ All release files can be built on one Apple Silicon Mac, into `dist/<version>`:
 
 ```bash
 tool/release/build.sh            # builds the last commit
-tool/release/publish.sh 1.0.4    # tags it and uploads the files to GitHub
+tool/release/publish.sh 1.0.5    # tags it and uploads the files to GitHub
 ```
 
 - **Linux** and the checks run in containers (OrbStack or Docker), so nothing
