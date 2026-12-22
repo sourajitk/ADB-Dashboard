@@ -76,7 +76,7 @@ ARM64 build. Set the version to match `pubspec.yaml`.
 
 ```powershell
 $arch = 'arm64'
-$version = '1.0.2'
+$version = '1.0.3'
 flutter build windows --release
 New-Item -ItemType Directory -Force dist | Out-Null
 Compress-Archive -Path "build/windows/$arch/runner/Release/*" -DestinationPath "dist/adb-dashboard-$version-windows-$arch.zip" -Force
