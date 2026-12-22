@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/dialogs.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/section_card.dart';
@@ -17,6 +18,25 @@ class ResultsCard extends StatelessWidget {
       children: [for (final result in results) _buildTile(context, result)],
     ),
   );
+
+  String _log(AppLocalizations l10n, BatchResult result) {
+    if (result.installs.isNotEmpty) {
+      return [
+        for (final ApkInstall(:fileName, :error) in result.installs)
+          error == null
+              ? l10n.apkInstalled(fileName)
+              : l10n.apkFailed(fileName, error),
+      ].join('\n');
+    }
+    return result.message.isEmpty ? l10n.noOutput : result.message;
+  }
+
+  /// Says how many failed when only some of several APKs did.
+  String _failedLabel(AppLocalizations l10n, BatchResult result) {
+    final total = result.installs.length;
+    final failed = result.installs.where((i) => i.error != null).length;
+    return total > 1 ? l10n.apksFailed(failed, total) : l10n.resultFailed;
+  }
 
   Widget _buildTile(BuildContext context, BatchResult result) {
     final l10n = context.l10n;
@@ -36,7 +56,7 @@ class ResultsCard extends StatelessWidget {
       BatchStatus.failed => (
         Icons.error_outline,
         colors.error,
-        l10n.resultFailed,
+        _failedLabel(l10n, result),
       ),
     };
     return ListTile(
@@ -51,7 +71,7 @@ class ResultsCard extends StatelessWidget {
               onPressed: () => showMessage(
                 context,
                 title: result.deviceName,
-                body: result.message.isEmpty ? l10n.noOutput : result.message,
+                body: _log(l10n, result),
               ),
               child: Text(l10n.viewLog),
             ),

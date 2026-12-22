@@ -20,11 +20,14 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_adb_client.dart';
 import 'fake_tools.dart';
 
-/// Dialogs that pick nothing, or [pickedFile] when one is given.
+/// Dialogs that pick nothing, or [pickedFile] and [pickedFiles] when given.
 final class FakeDialogs implements FileDialogs {
-  FakeDialogs({this.pickedFile});
+  FakeDialogs({this.pickedFile, this.pickedFiles = const []});
 
   final String? pickedFile;
+
+  /// What choosing several files gives; a test may change it between picks.
+  List<String> pickedFiles;
 
   @override
   Future<String?> pickDirectory() async => null;
@@ -34,7 +37,8 @@ final class FakeDialogs implements FileDialogs {
       pickedFile;
 
   @override
-  Future<List<String>> pickFiles() async => const [];
+  Future<List<String>> pickFiles({List<String> extensions = const []}) async =>
+      pickedFiles;
 }
 
 final class _NoMirror implements ScreenMirror {

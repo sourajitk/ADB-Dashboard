@@ -3,12 +3,23 @@ enum BatchAction { installApk, runCommand, screenshot, reboot }
 
 enum BatchStatus { running, succeeded, failed }
 
+/// How installing one APK on one device went.
+final class ApkInstall {
+  const ApkInstall(this.fileName, {this.error});
+
+  final String fileName;
+
+  /// adb's message if it failed, else null.
+  final String? error;
+}
+
 final class BatchResult {
   const BatchResult({
     required this.serial,
     required this.deviceName,
     required this.status,
     this.message = '',
+    this.installs = const [],
   });
 
   final String serial;
@@ -17,6 +28,9 @@ final class BatchResult {
 
   /// Output or error text from adb.
   final String message;
+
+  /// One entry per APK, for [BatchAction.installApk].
+  final List<ApkInstall> installs;
 }
 
 /// A shell command the user keeps for reuse.

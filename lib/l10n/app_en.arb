@@ -433,8 +433,46 @@
   "columnMemory": "Memory",
   "chooseDevices": "1. Choose devices",
   "chooseAction": "2. Choose action",
-  "actionInstall": "Install APK",
-  "chooseApk": "Choose APK",
+  "actionInstall": "Install APKs",
+  "chooseApks": "Choose APKs",
+  "removeApk": "Remove {name}",
+  "@removeApk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apkInstalled": "{name}: installed",
+  "@apkInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apkFailed": "{name}: failed. {detail}",
+  "@apkFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "apksFailed": "{failed} of {total} failed",
+  "@apksFailed": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "commandLabel": "Command",
   "savedCommands": "Saved commands",
   "newSavedCommand": "New saved command",

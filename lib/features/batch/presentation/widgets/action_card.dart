@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/dialogs.dart';
 import '../../../../shared/file_dialogs.dart';
+import '../../../../shared/file_name.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/section_card.dart';
 import '../../../../shared/ticked_segmented_button.dart';
@@ -30,7 +31,7 @@ class ActionCard extends StatefulWidget {
 class _ActionCardState extends State<ActionCard> {
   final _command = TextEditingController();
   BatchAction _action = BatchAction.installApk;
-  String? _apk;
+  List<String> _apks = const [];
 
   @override
   void dispose() {
@@ -42,29 +43,42 @@ class _ActionCardState extends State<ActionCard> {
       widget.devices.where(widget.batch.isSelected).toList();
 
   bool get _isReady => switch (_action) {
-    BatchAction.installApk => _apk != null,
+    BatchAction.installApk => _apks.isNotEmpty,
     BatchAction.runCommand => _command.text.trim().isNotEmpty,
     BatchAction.screenshot || BatchAction.reboot => true,
   };
 
-  Future<void> _chooseApk() async {
-    final path = await widget.dialogs.pickFile(extensions: ['apk']);
-    if (path != null && mounted) {
-      setState(() => _apk = path);
+  /// Adds to the ones already chosen, which may be from another folder.
+  Future<void> _chooseApks() async {
+    final paths = await widget.dialogs.pickFiles(extensions: ['apk']);
+    if (paths.isNotEmpty && mounted) {
+      setState(
+        () => _apks = [
+          ...{..._apks, ...paths},
+        ],
+      );
     }
   }
+
+  void _removeApk(String path) => setState(
+    () => _apks = [
+      for (final apk in _apks)
+        if (apk != path) apk,
+    ],
+  );
 
   /// Gathers what the action still needs, then runs it.
   Future<void> _run() async {
     final targets = _targets;
+    final apks = _apks;
     final argument = switch (_action) {
-      BatchAction.installApk => _apk,
+      BatchAction.installApk => '',
       BatchAction.runCommand => _command.text.trim(),
       BatchAction.screenshot => await widget.dialogs.pickDirectory(),
       BatchAction.reboot => await _confirmReboot(),
     };
     if (argument != null && mounted) {
-      await widget.batch.run(_action, targets, argument: argument);
+      await widget.batch.run(_action, targets, argument: argument, apks: apks);
     }
   }
 
@@ -118,21 +132,22 @@ class _ActionCardState extends State<ActionCard> {
   );
 
   Widget? _buildInput(AppLocalizations l10n) => switch (_action) {
-    BatchAction.installApk => Row(
-      spacing: 12,
+    BatchAction.installApk => Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         OutlinedButton.icon(
-          onPressed: _chooseApk,
+          onPressed: _chooseApks,
           icon: const Icon(Icons.folder_open),
-          label: Text(l10n.chooseApk),
+          label: Text(l10n.chooseApks),
         ),
-        if (_apk case final apk?)
-          Expanded(
-            child: Text(
-              apk.split(RegExp(r'[/\\]')).last,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+        for (final apk in _apks)
+          InputChip(
+            key: ValueKey(apk),
+            label: Text(fileName(apk)),
+            deleteButtonTooltipMessage: l10n.removeApk(fileName(apk)),
+            onDeleted: () => _removeApk(apk),
           ),
       ],
     ),

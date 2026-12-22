@@ -237,6 +237,38 @@ void main() {
       batch.dispose();
     });
 
+    test('installs every APK even if one of them fails', () async {
+      final adb = FakeAdbClient(
+        (command) => command.endsWith('b.apk')
+            ? const AdbOutput(exitCode: 1, stderr: 'too old')
+            : const AdbOutput(),
+      );
+      final batch = build(adb, MemoryCommandStore());
+
+      await batch.run(
+        BatchAction.installApk,
+        [_device('one')],
+        apks: ['/x/a.apk', '/x/b.apk', r'C:\y\c.apk'],
+      );
+
+      expect(adb.commands, [
+        '-s one install -r /x/a.apk',
+        '-s one install -r /x/b.apk',
+        r'-s one install -r C:\y\c.apk',
+      ]);
+      final result = batch.results.single;
+      expect(result.status, BatchStatus.failed);
+      expect(
+        [for (final install in result.installs) install.fileName],
+        ['a.apk', 'b.apk', 'c.apk'],
+      );
+      expect(
+        [for (final install in result.installs) install.error],
+        [null, contains('too old'), null],
+      );
+      batch.dispose();
+    });
+
     test('leaves out unticked and offline devices', () {
       final batch = build(FakeAdbClient(), MemoryCommandStore());
       final online = _device('a');

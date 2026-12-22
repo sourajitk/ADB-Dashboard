@@ -30,8 +30,8 @@ Material 3.
   - **Logcat:** live log with level and text filters, pause and clear.
   - **Performance:** CPU, plus memory and frame rate of the app on screen, over
     the last minute, and the busiest processes.
-- **Batch:** install an APK, run a command, take screenshots or reboot across
-  several devices, with saved commands.
+- **Batch:** install one or more APKs, run a command, take screenshots or
+  reboot across several devices, with saved commands.
 - **First launch:** a guide to getting a phone ready and connected, with a
   section for downloading adb and scrcpy. Settings can show it again.
 - **Tools:** downloads the latest adb and scrcpy and checks for newer

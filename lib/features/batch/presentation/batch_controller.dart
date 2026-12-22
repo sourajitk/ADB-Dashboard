@@ -1,5 +1,6 @@
 import '../../../core/adb/adb_client.dart';
 import '../../../core/safe_change_notifier.dart';
+import '../../../shared/file_name.dart';
 import '../../apps/data/app_repository.dart';
 import '../../devices/domain/device.dart';
 import '../../overview/data/device_info_repository.dart';
@@ -48,12 +49,14 @@ final class BatchController extends SafeChangeNotifier {
   Future<void> removeCommand(SavedCommand command) =>
       _keep([..._saved]..remove(command));
 
-  /// Runs [action] on [devices] side by side. [argument] is the APK path, the
-  /// shell command or the screenshot folder, as the action requires.
+  /// Runs [action] on [devices] side by side. [argument] is the shell command
+  /// or the screenshot folder, and [apks] the files to install, as the action
+  /// requires.
   Future<void> run(
     BatchAction action,
     List<Device> devices, {
     String argument = '',
+    List<String> apks = const [],
   }) async {
     if (_isRunning || devices.isEmpty) {
       return;
@@ -65,7 +68,7 @@ final class BatchController extends SafeChangeNotifier {
     };
     notifyListeners();
     await Future.wait([
-      for (final device in devices) _runOn(device, action, argument),
+      for (final device in devices) _runOn(device, action, argument, apks),
     ]);
     _isRunning = false;
     notifyListeners();
@@ -75,11 +78,11 @@ final class BatchController extends SafeChangeNotifier {
     Device device,
     BatchAction action,
     String argument,
+    List<String> apks,
   ) async {
     BatchResult result;
     try {
-      final output = await _perform(device.serial, action, argument);
-      result = _result(device, BatchStatus.succeeded, output);
+      result = await _perform(device, action, argument, apks);
     } on AdbException catch (error) {
       result = _result(device, BatchStatus.failed, error.detail);
     }
@@ -87,23 +90,47 @@ final class BatchController extends SafeChangeNotifier {
     notifyListeners();
   }
 
-  /// Returns any output worth showing.
-  Future<String> _perform(
-    String serial,
+  /// Installs one after another, as a device installs one at a time anyway.
+  /// An APK that fails does not stop the ones after it.
+  Future<BatchResult> _install(Device device, List<String> apks) async {
+    final installs = <ApkInstall>[];
+    for (final apk in apks) {
+      final name = fileName(apk);
+      try {
+        await _apps.install(device.serial, apk);
+        installs.add(ApkInstall(name));
+      } on AdbException catch (error) {
+        installs.add(ApkInstall(name, error: error.detail));
+      }
+    }
+    final hasFailed = installs.any((install) => install.error != null);
+    return BatchResult(
+      serial: device.serial,
+      deviceName: device.name,
+      status: hasFailed ? BatchStatus.failed : BatchStatus.succeeded,
+      installs: List.unmodifiable(installs),
+    );
+  }
+
+  Future<BatchResult> _perform(
+    Device device,
     BatchAction action,
     String argument,
+    List<String> apks,
   ) async {
+    final serial = device.serial;
+    var output = '';
     switch (action) {
       case BatchAction.installApk:
-        await _apps.install(serial, argument);
+        return _install(device, apks);
       case BatchAction.runCommand:
-        return _device.runCommand(serial, argument);
+        output = await _device.runCommand(serial, argument);
       case BatchAction.screenshot:
         await _device.screenshot(serial, argument, tag: serial);
       case BatchAction.reboot:
         await _device.reboot(serial);
     }
-    return '';
+    return _result(device, BatchStatus.succeeded, output);
   }
 
   BatchResult _result(Device device, BatchStatus status, [String text = '']) =>

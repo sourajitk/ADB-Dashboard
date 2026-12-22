@@ -380,6 +380,66 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('installs several chosen APKs', (tester) async {
+    final dialogs = FakeDialogs(pickedFiles: ['/x/a.apk', '/x/b.apk']);
+    final adb = FakeAdbClient(
+      (command) => command.endsWith('c.apk')
+          ? const AdbOutput(exitCode: 1, stderr: 'too old')
+          : respondWithFixtures(command),
+    );
+    await pumpApp(tester, dialogs: dialogs, adb: adb);
+    await openPage(tester, 'Batch');
+
+    await tester.tap(find.text('Choose APKs'));
+    await tester.pump();
+    // A second pick adds to the first, without repeating a file.
+    dialogs.pickedFiles = ['/x/b.apk', '/y/c.apk'];
+    await tester.tap(find.text('Choose APKs'));
+    await tester.pump();
+    expect(find.byType(InputChip), findsNWidgets(3));
+
+    await tester.tap(find.byTooltip('Remove a.apk'));
+    await tester.pumpAndSettle();
+    expect(find.text('a.apk'), findsNothing);
+
+    await tester.ensureVisible(find.text('Run on 1 device'));
+    await tester.tap(find.text('Run on 1 device'));
+    await tester.pumpAndSettle();
+    expect(adb.commands.where((c) => c.contains(' install ')), [
+      '-s emulator-5554 install -r /x/b.apk',
+      '-s emulator-5554 install -r /y/c.apk',
+    ]);
+    expect(find.text('1 of 2 failed'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('View log'));
+    await tester.tap(find.text('View log'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('b.apk: installed\nc.apk: failed.'),
+      findsOneWidget,
+    );
+    await closeApp(tester);
+  });
+
+  testWidgets('fits a long APK name in the minimum window', (tester) async {
+    final name = '${'long-name-' * 20}.apk';
+    await pumpApp(
+      tester,
+      size: const Size(900, 600),
+      dialogs: FakeDialogs(pickedFiles: ['/x/$name']),
+    );
+    await openPage(tester, 'Batch');
+
+    await tester.ensureVisible(find.text('Choose APKs'));
+    await tester.tap(find.text('Choose APKs'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final chip = tester.getRect(find.byType(InputChip));
+    expect(chip.right, lessThan(900));
+    expect(chip.height, lessThanOrEqualTo(48));
+    await closeApp(tester);
+  });
+
   testWidgets('saves a command for batch use', (tester) async {
     await pumpApp(tester);
     await openPage(tester, 'Batch');

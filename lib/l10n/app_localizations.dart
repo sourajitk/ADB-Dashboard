@@ -1663,14 +1663,38 @@ abstract class AppLocalizations {
   /// No description provided for @actionInstall.
   ///
   /// In en, this message translates to:
-  /// **'Install APK'**
+  /// **'Install APKs'**
   String get actionInstall;
 
-  /// No description provided for @chooseApk.
+  /// No description provided for @chooseApks.
   ///
   /// In en, this message translates to:
-  /// **'Choose APK'**
-  String get chooseApk;
+  /// **'Choose APKs'**
+  String get chooseApks;
+
+  /// No description provided for @removeApk.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removeApk(String name);
+
+  /// No description provided for @apkInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: installed'**
+  String apkInstalled(String name);
+
+  /// No description provided for @apkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: failed. {detail}'**
+  String apkFailed(String name, String detail);
+
+  /// No description provided for @apksFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{failed} of {total} failed'**
+  String apksFailed(int failed, int total);
 
   /// No description provided for @commandLabel.
   ///

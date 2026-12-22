@@ -873,10 +873,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseAction => '2. Choose action';
 
   @override
-  String get actionInstall => 'Install APK';
+  String get actionInstall => 'Install APKs';
 
   @override
-  String get chooseApk => 'Choose APK';
+  String get chooseApks => 'Choose APKs';
+
+  @override
+  String removeApk(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String apkInstalled(String name) {
+    return '$name: installed';
+  }
+
+  @override
+  String apkFailed(String name, String detail) {
+    return '$name: failed. $detail';
+  }
+
+  @override
+  String apksFailed(int failed, int total) {
+    return '$failed of $total failed';
+  }
 
   @override
   String get commandLabel => 'Command';
