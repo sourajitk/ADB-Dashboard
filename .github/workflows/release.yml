@@ -1,10 +1,9 @@
-# Builds the app for every system. Pushing a tag such as v1.0.0 also publishes
-# the builds as a GitHub release; a manual run only keeps them as artifacts.
+# Builds the app for every system, when started by hand. Releases are normally
+# built and published with tool/release; this is the fallback. A run on a tag
+# such as v1.0.0 publishes a GitHub release, any other only keeps artifacts.
 name: Release
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -113,20 +112,7 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
           VERSION: ${{ needs.check.outputs.version }}
-        run: |
-          $setup = Resolve-Path "dist/adb-dashboard-$env:VERSION-windows-$env:ARCH-setup.exe"
-          $target = Join-Path $env:RUNNER_TEMP "ADB Dashboard setup test"
-          $result = Start-Process $setup -ArgumentList "/silent /currentuser /dir=`"$target`"" -Wait -PassThru
-          if ($result.ExitCode -ne 0) { throw "Setup exited with $($result.ExitCode)." }
-          $result = Start-Process $setup -ArgumentList '/silent /currentuser' -Wait -PassThru
-          if ($result.ExitCode -ne 0) { throw "Upgrade exited with $($result.ExitCode)." }
-          foreach ($path in @('app/adb_dashboard.exe', 'app/flutter_windows.dll', 'app/data/app.so',
-                              'app/msvcp140.dll', 'Uninstall.exe')) {
-            if (!(Test-Path -LiteralPath (Join-Path $target $path))) { throw "Setup omitted $path." }
-          }
-          $result = Start-Process (Join-Path $target 'Uninstall.exe') -ArgumentList '/silent /uninstall /currentuser' -Wait -PassThru
-          if ($result.ExitCode -ne 0) { throw "Uninstall exited with $($result.ExitCode)." }
-          if (Test-Path -LiteralPath $target) { throw "Uninstall left the installation folder." }
+        run: ./tool/test_windows_setup.ps1 -Setup "dist/adb-dashboard-$env:VERSION-windows-$env:ARCH-setup.exe"
       - uses: actions/upload-artifact@v7
         with:
           name: windows-${{ matrix.arch }}
@@ -170,6 +156,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: dist
@@ -177,20 +164,10 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: |
-            These builds are not signed with a developer certificate.
-
-            - **macOS:** after the first blocked launch, open System Settings,
-              then Privacy & Security, and choose Open Anyway.
-            - **Windows:** Choose the setup EXE to install, or extract the
-              portable ZIP and launch `adb_dashboard.exe`. The portable ZIP
-              requires the Microsoft Visual C++ Redistributable. SmartScreen
-              may ask you to confirm.
-            - **All systems:** `adb` must be installed.
         run: |
           cd dist
           sha256sum * > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" ./* \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "ADB Dashboard ${GITHUB_REF_NAME#v}" \
-            --notes "$NOTES" --generate-notes
+            --notes-file ../tool/release/notes.md --generate-notes

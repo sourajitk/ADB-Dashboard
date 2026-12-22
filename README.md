@@ -83,6 +83,30 @@ Compress-Archive -Path "build/windows/$arch/runner/Release/*" -DestinationPath "
 ./tool/package_windows_setup.ps1 -Architecture $arch -Version $version -PortableZip "dist/adb-dashboard-$version-windows-$arch.zip"
 ```
 
+### Releasing
+
+All release files can be built on one Apple Silicon Mac, into `dist/<version>`:
+
+```bash
+tool/release/build.sh            # builds the last commit
+tool/release/publish.sh 1.0.4    # tags it and uploads the files to GitHub
+```
+
+- **Linux** and the checks run in containers (OrbStack or Docker), so nothing
+  is installed on the Mac. `docker rmi adb-dashboard-release:arm64
+  adb-dashboard-release:amd64` removes the images.
+- **Windows** is built in a Parallels VM with Windows 11 on ARM and the Visual
+  Studio Build Tools (C++ for x64 and ARM64). Set `WINDOWS_VM` if yours has
+  another name. The other tools are portable copies in
+  `C:\adb-dashboard-release`; delete that folder to remove them.
+- **macOS** uses the Mac's own Flutter, which must be the version that the
+  Release workflow names, and Xcode. The apps are signed with
+  `CODESIGN_IDENTITY`, else the certificate "ADB Dashboard Self-Signed" if the
+  keychain has it, else ad hoc.
+- `tool/release/publish.sh login` signs in to GitHub, once.
+
+The Release workflow on GitHub builds the same files when started by hand.
+
 ## App updates
 
 **Check for app updates** in Settings asks GitHub for the latest release of
