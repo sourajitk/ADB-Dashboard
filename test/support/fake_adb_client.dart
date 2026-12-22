@@ -9,6 +9,7 @@ final class FakeAdbClient implements AdbClient {
   AdbOutput Function(String command) respond;
   final List<String> commands = [];
   final List<StreamController<String>> streams = [];
+  bool isClosed = false;
 
   static AdbOutput _empty(String command) => const AdbOutput();
 
@@ -22,6 +23,9 @@ final class FakeAdbClient implements AdbClient {
     commands.add(command);
     return respond(command);
   }
+
+  @override
+  Future<void> close() async => isClosed = true;
 
   @override
   Stream<String> lines(List<String> arguments) {

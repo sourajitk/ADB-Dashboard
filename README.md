@@ -9,7 +9,7 @@ Material 3.
 
 - **Devices:** live list with connection state and serial number (right-click
   to copy it), nearby wireless-debugging devices, connect by IP, restart the
-  adb server.
+  adb server. Closing the app stops the server.
 - **Pairing:** QR code, six-digit code, or USB to Wi-Fi.
 - **Overview:** battery, free storage and RAM, Android version, screenshot,
   screen recording, reboot, screen mirroring, file sending and a quick shell.

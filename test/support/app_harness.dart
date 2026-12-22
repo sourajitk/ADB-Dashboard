@@ -141,6 +141,7 @@ Future<void> pumpApp(
   MemorySettingsStore? settingsStore,
   ToolsController? tools,
   FileDialogs? dialogs,
+  FakeAdbClient? adb,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -155,7 +156,7 @@ Future<void> pumpApp(
   await tester.pumpWidget(
     AdbDashboardApp(
       services: AppServices(
-        adb: FakeAdbClient(respond),
+        adb: adb ?? FakeAdbClient(respond),
         commandLog: CommandLog(),
         dialogs: dialogs ?? FakeDialogs(),
         settings: settings,

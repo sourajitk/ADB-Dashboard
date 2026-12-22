@@ -1,3 +1,5 @@
+import 'dart:ui' show AppExitResponse;
+
 import 'package:adb_dashboard/app/theme.dart';
 import 'package:adb_dashboard/core/adb/adb_client.dart';
 import 'package:adb_dashboard/features/about/about_info.dart';
@@ -8,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/app_harness.dart';
+import 'support/fake_adb_client.dart';
 
 void main() {
   testWidgets('lists devices and explains an unauthorized one', (tester) async {
@@ -106,6 +109,18 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(commands, contains('-s R52W90 sideload /home/me/update.zip'));
+    await closeApp(tester);
+  });
+
+  testWidgets('stops adb before the app exits', (tester) async {
+    final adb = FakeAdbClient(respondWithFixtures);
+    await pumpApp(tester, adb: adb);
+    expect(adb.isClosed, isFalse);
+
+    final response = await tester.binding.handleRequestAppExit();
+
+    expect(response, AppExitResponse.exit);
+    expect(adb.isClosed, isTrue);
     await closeApp(tester);
   });
 

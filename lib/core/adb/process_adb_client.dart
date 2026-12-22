@@ -16,6 +16,13 @@ final class ProcessAdbClient implements AdbClient {
 
   static const Utf8Decoder _decoder = Utf8Decoder(allowMalformed: true);
 
+  /// How long each step of closing may hold up the app's exit.
+  static const Duration _closeTimeout = Duration(seconds: 3);
+
+  final Set<Process> _running = {};
+  final Set<Future<Process>> _starting = {};
+  Future<void>? _closing;
+
   @override
   Future<AdbOutput> run(
     List<String> arguments, {
@@ -79,15 +86,73 @@ final class ProcessAdbClient implements AdbClient {
     return controller.stream;
   }
 
+  @override
+  Future<void> close() => _closing ??= _close();
+
+  Future<void> _close() async {
+    // One that is still being launched could otherwise start the server
+    // again after it has been stopped.
+    for (final launch in [..._starting]) {
+      try {
+        _running.add(await launch);
+      } on ProcessException {
+        // It never ran.
+      }
+    }
+    final running = [..._running];
+    for (final process in running) {
+      process.kill();
+    }
+    try {
+      await Future.wait([for (final process in running) process.exitCode])
+          .timeout(_closeTimeout);
+    } on TimeoutException {
+      // Stopping the server ends whatever is still connected to it.
+    }
+    await _stopServer();
+  }
+
+  Future<void> _stopServer() async {
+    final path = executable();
+    if (path == null) {
+      return;
+    }
+    try {
+      final process = await Process.start(path, ['kill-server']);
+      process.stdout.drain<void>().ignore();
+      process.stderr.drain<void>().ignore();
+      await process.exitCode.timeout(_closeTimeout);
+    } on ProcessException {
+      // This adb cannot run, so it has no server to stop.
+    } on TimeoutException {
+      // The app must still close; the server is left as it is.
+    }
+  }
+
   Future<Process> _start(List<String> arguments) async {
     final path = executable();
     if (path == null) {
       throw const AdbException(AdbFailure.notFound);
     }
+    _checkOpen();
+    final launch = Process.start(path, arguments);
+    _starting.add(launch);
     try {
-      return await Process.start(path, arguments);
+      final process = await launch;
+      _checkOpen();
+      _running.add(process);
+      unawaited(process.exitCode.whenComplete(() => _running.remove(process)));
+      return process;
     } on ProcessException catch (error) {
       throw AdbException(AdbFailure.notFound, error.message);
+    } finally {
+      _starting.remove(launch);
+    }
+  }
+
+  void _checkOpen() {
+    if (_closing != null) {
+      throw const AdbException(AdbFailure.commandFailed, 'adb is closing');
     }
   }
 }

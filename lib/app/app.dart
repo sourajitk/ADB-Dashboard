@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -6,10 +8,37 @@ import 'home_shell.dart';
 import 'services.dart';
 import 'theme.dart';
 
-class AdbDashboardApp extends StatelessWidget {
+class AdbDashboardApp extends StatefulWidget {
   const AdbDashboardApp({super.key, required this.services});
 
   final AppServices services;
+
+  @override
+  State<AdbDashboardApp> createState() => _AdbDashboardAppState();
+}
+
+class _AdbDashboardAppState extends State<AdbDashboardApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  AppServices get services => widget.services;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onExitRequested: _closeAdb);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// adb's server is a separate program that would outlive the app.
+  Future<AppExitResponse> _closeAdb() async {
+    await services.adb.close();
+    return AppExitResponse.exit;
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(

@@ -43,6 +43,11 @@ abstract interface class AdbClient {
   /// Streams the output lines of a long-running command. Cancelling the
   /// subscription kills the process.
   Stream<String> lines(List<String> arguments);
+
+  /// Ends the running commands and stops adb's background server. Commands
+  /// given afterwards fail, as any of them would start the server again.
+  /// Never throws, so that it cannot keep the app from closing.
+  Future<void> close();
 }
 
 /// Quotes [value] as one word for the shell on the Android device.
