@@ -3,6 +3,8 @@
 #include <dwmapi.h>
 #include <flutter_windows.h>
 
+#include <algorithm>
+
 #include "resource.h"
 
 namespace {
@@ -124,25 +126,32 @@ Win32Window::~Win32Window() {
   Destroy();
 }
 
-bool Win32Window::Create(const std::wstring& title,
-                         const Point& origin,
-                         const Size& size) {
+bool Win32Window::Create(const std::wstring& title, const Size& size) {
   Destroy();
 
   const wchar_t* window_class =
       WindowClassRegistrar::GetInstance()->GetWindowClass();
 
-  const POINT target_point = {static_cast<LONG>(origin.x),
-                              static_cast<LONG>(origin.y)};
-  HMONITOR monitor = MonitorFromPoint(target_point, MONITOR_DEFAULTTONEAREST);
-  UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
-  double scale_factor = dpi / 96.0;
+  // The primary monitor always holds the origin.
+  HMONITOR monitor = MonitorFromPoint({0, 0}, MONITOR_DEFAULTTOPRIMARY);
+  double scale_factor = FlutterDesktopGetDpiForMonitor(monitor) / 96.0;
+  int width = Scale(size.width, scale_factor);
+  int height = Scale(size.height, scale_factor);
+  int x = CW_USEDEFAULT;
+  int y = CW_USEDEFAULT;
+  MONITORINFO info{};
+  info.cbSize = sizeof(info);
+  if (GetMonitorInfo(monitor, &info)) {
+    const RECT& area = info.rcWork;
+    width = std::min(width, static_cast<int>(area.right - area.left));
+    height = std::min(height, static_cast<int>(area.bottom - area.top));
+    x = area.left + (area.right - area.left - width) / 2;
+    y = area.top + (area.bottom - area.top - height) / 2;
+  }
 
-  HWND window = CreateWindow(
-      window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
-      Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
-      Scale(size.width, scale_factor), Scale(size.height, scale_factor),
-      nullptr, nullptr, GetModuleHandle(nullptr), this);
+  HWND window = CreateWindow(window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
+                             x, y, width, height, nullptr, nullptr,
+                             GetModuleHandle(nullptr), this);
 
   if (!window) {
     return false;
@@ -207,8 +216,18 @@ Win32Window::MessageHandler(HWND hwnd,
       HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
       double scale_factor = FlutterDesktopGetDpiForMonitor(monitor) / 96.0;
       auto info = reinterpret_cast<MINMAXINFO*>(lparam);
-      info->ptMinTrackSize.x = Scale(kMinimumWidth, scale_factor);
-      info->ptMinTrackSize.y = Scale(kMinimumHeight, scale_factor);
+      LONG min_width = Scale(kMinimumWidth, scale_factor);
+      LONG min_height = Scale(kMinimumHeight, scale_factor);
+      MONITORINFO monitor_info{};
+      monitor_info.cbSize = sizeof(monitor_info);
+      if (GetMonitorInfo(monitor, &monitor_info)) {
+        // A small screen at a high scaling has less room than the minimum.
+        const RECT& area = monitor_info.rcWork;
+        min_width = std::min(min_width, area.right - area.left);
+        min_height = std::min(min_height, area.bottom - area.top);
+      }
+      info->ptMinTrackSize.x = min_width;
+      info->ptMinTrackSize.y = min_height;
       return 0;
     }
 
