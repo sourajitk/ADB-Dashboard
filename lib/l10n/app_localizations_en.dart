@@ -969,13 +969,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String megabytesValue(String value) {
-    return '$value MB';
+  String freeGigabytes(String size) {
+    return '$size GB free';
   }
 
   @override
-  String totalGigabytes(String value) {
-    return 'of $value GB';
+  String freeShare(String percent, String total) {
+    return '$percent% free of $total GB';
+  }
+
+  @override
+  String megabytesValue(String value) {
+    return '$value MB';
   }
 
   @override

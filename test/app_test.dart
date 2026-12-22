@@ -223,6 +223,29 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('says how much storage and RAM is free', (tester) async {
+    await pumpApp(
+      tester,
+      respond: (command) => switch (command) {
+        _ when command.contains('df -k') => const AdbOutput(
+          stdout: '/dev/block/dm-5 251658240 188743680 62914560 75% /data\n',
+        ),
+        _ when command.contains('meminfo') => const AdbOutput(
+          stdout: 'MemTotal: 8388608 kB\nMemAvailable: 3145728 kB\n',
+        ),
+        _ => respondWithFixtures(command),
+      },
+    );
+    await tester.tap(find.text('Test Phone'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('60.0 GB free'), findsOneWidget);
+    expect(find.text('25% free of 240 GB'), findsOneWidget);
+    expect(find.text('3.0 GB free'), findsOneWidget);
+    expect(find.text('37% free of 8.0 GB'), findsOneWidget);
+    await closeApp(tester);
+  });
+
   testWidgets('opens the log from the overview', (tester) async {
     await pumpApp(tester);
     await openPage(tester, 'Monitor', section: 'Performance');

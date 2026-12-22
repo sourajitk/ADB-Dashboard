@@ -528,16 +528,27 @@
       }
     }
   },
-  "megabytesValue": "{value} MB",
-  "@megabytesValue": {
+  "freeGigabytes": "{size} GB free",
+  "@freeGigabytes": {
     "placeholders": {
-      "value": {
+      "size": {
         "type": "String"
       }
     }
   },
-  "totalGigabytes": "of {value} GB",
-  "@totalGigabytes": {
+  "freeShare": "{percent}% free of {total} GB",
+  "@freeShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "megabytesValue": "{value} MB",
+  "@megabytesValue": {
     "placeholders": {
       "value": {
         "type": "String"

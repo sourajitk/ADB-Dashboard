@@ -57,7 +57,7 @@ class InfoCards extends StatelessWidget {
     totalKb: info.ramTotalKb,
   );
 
-  /// Free space out of a total, in gigabytes.
+  /// Free space in gigabytes, and its share of the total.
   Widget _capacity(
     AppLocalizations l10n, {
     required IconData icon,
@@ -65,12 +65,20 @@ class InfoCards extends StatelessWidget {
     required int? freeKb,
     required int? totalKb,
   }) {
-    String gigabytes(int kb) => (kb / (1024 * 1024)).toStringAsFixed(1);
+    // From 100 GB a decimal says little and takes room the card lacks.
+    String gigabytes(int kb) {
+      final size = kb / (1024 * 1024);
+      return size.toStringAsFixed(size < 100 ? 1 : 0);
+    }
+
+    final hasShare = freeKb != null && totalKb != null && totalKb > 0;
     return _InfoCard(
       icon: icon,
       label: label,
-      value: freeKb == null ? null : l10n.gigabytesValue(gigabytes(freeKb)),
-      detail: totalKb == null ? '' : l10n.totalGigabytes(gigabytes(totalKb)),
+      value: freeKb == null ? null : l10n.freeGigabytes(gigabytes(freeKb)),
+      detail: hasShare
+          ? l10n.freeShare('${freeKb * 100 ~/ totalKb}', gigabytes(totalKb))
+          : '',
     );
   }
 

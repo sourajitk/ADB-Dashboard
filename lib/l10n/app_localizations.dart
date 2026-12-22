@@ -1816,17 +1816,23 @@ abstract class AppLocalizations {
   /// **'{value} GB'**
   String gigabytesValue(String value);
 
+  /// No description provided for @freeGigabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} GB free'**
+  String freeGigabytes(String size);
+
+  /// No description provided for @freeShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% free of {total} GB'**
+  String freeShare(String percent, String total);
+
   /// No description provided for @megabytesValue.
   ///
   /// In en, this message translates to:
   /// **'{value} MB'**
   String megabytesValue(String value);
-
-  /// No description provided for @totalGigabytes.
-  ///
-  /// In en, this message translates to:
-  /// **'of {value} GB'**
-  String totalGigabytes(String value);
 
   /// No description provided for @apiAbi.
   ///
