@@ -79,29 +79,47 @@ macos() {
   CODESIGN_IDENTITY=$identity tool/package_macos.sh "$version" "$work/dist"
 }
 
+# Runs a command in the VM, with $vm_input as its input if that is set. Now and
+# then prlctl 27 fails with this error before the command has started. Only
+# that is tried again.
+in_vm() {
+  local errors="$work/vm-errors" code tries=0
+  while true; do
+    code=0
+    prlctl exec "$vm" "$@" < "${vm_input:-/dev/null}" 2> "$errors" || code=$?
+    cat "$errors" >&2
+    if ((code != 255 || ++tries >= 6)) || ! grep -q '^PrlJob_Get' "$errors"
+    then
+      return "$code"
+    fi
+    sleep 1
+  done
+}
+
 # The files go in and out through the VM's input and output, so it needs no
 # access to this Mac's folders.
 windows() {
   local source="$vm_root\\src" scripts="$vm_root\\src\\tool\\release" arch file
-  prlctl exec "$vm" cmd /c \
+  in_vm cmd /c \
     "(if exist $source rmdir /s /q $source) & mkdir $source"
-  git archive "$commit" | prlctl exec "$vm" tar -xf - -C "$source"
-  prlctl exec "$vm" powershell -NoProfile -ExecutionPolicy Bypass \
+  git archive --output "$work/source.tar" "$commit"
+  vm_input="$work/source.tar" in_vm tar -xf - -C "$source"
+  in_vm powershell -NoProfile -ExecutionPolicy Bypass \
     -File "$scripts\\windows_tools.ps1" \
     -Root "$vm_root" -FlutterVersion "$flutter_version"
   for arch in arm64 x64; do
-    prlctl exec "$vm" "$vm_root\\pwsh\\pwsh.exe" -NoProfile \
+    in_vm "$vm_root\\pwsh\\pwsh.exe" -NoProfile \
       -ExecutionPolicy Bypass -File "$scripts\\windows_build.ps1" \
       -Root "$vm_root" -Architecture "$arch" -Version "$version"
     for file in "$name-windows-$arch.zip" "$name-windows-$arch-setup.exe"; do
-      prlctl exec "$vm" cmd /c "type $source\\dist\\$file" > "$work/dist/$file"
+      in_vm cmd /c "type $source\\dist\\$file" > "$work/dist/$file"
     done
-    prlctl exec "$vm" cmd /c "type $source\\build\\$arch.sha256" |
+    in_vm cmd /c "type $source\\build\\$arch.sha256" |
       tr -d '\r' > "$work/$arch.sha256"
     [[ $(wc -l < "$work/$arch.sha256") -eq 2 ]]
     (cd "$work/dist" && shasum -a 256 --check "$work/$arch.sha256")
   done
-  prlctl exec "$vm" cmd /c "rmdir /s /q $source"
+  in_vm cmd /c "rmdir /s /q $source"
 }
 
 start_vm() {
