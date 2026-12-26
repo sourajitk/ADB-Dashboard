@@ -12,6 +12,7 @@ import 'widgets/info_cards.dart';
 import 'widgets/log_preview.dart';
 import 'widgets/overview_actions.dart';
 import 'widgets/quick_shell.dart';
+import 'widgets/recording_status.dart';
 import 'widgets/transfer_card.dart';
 
 /// One device at a glance, with the actions used most.
@@ -66,21 +67,32 @@ class _OverviewScreenState extends State<OverviewScreen> {
     builder: (context, _) => Column(
       spacing: AppDimensions.pageGap,
       children: [
-        PageHeader(
-          title: context.l10n.navOverview,
-          picker: widget.picker,
-          actions: overviewActions(
-            context,
-            overview: _overview,
-            services: widget.services,
-            devices: widget.devices,
-          ),
-        ),
+        _buildHeader(),
         if (_overview.isBusy || _overview.isLoading)
           const LinearProgressIndicator(),
         Expanded(child: _buildContent()),
       ],
     ),
+  );
+
+  /// With the state of a recording, which adds its own gap when shown.
+  Widget _buildHeader() => Column(
+    children: [
+      PageHeader(
+        title: context.l10n.navOverview,
+        picker: widget.picker,
+        actions: overviewActions(
+          context,
+          overview: _overview,
+          services: widget.services,
+          devices: widget.devices,
+        ),
+      ),
+      RecordingStatus(
+        recorder: widget.services.recorder,
+        serial: widget.serial,
+      ),
+    ],
   );
 
   Widget _buildContent() {

@@ -239,6 +239,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sideloadSent => 'Update package sent.';
 
   @override
+  String sideloading(String file, String name) {
+    return 'Installing $file on $name…';
+  }
+
+  @override
   String get fixOtherTitle => 'Device is not ready';
 
   @override
@@ -720,6 +725,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String percentAndAmount(int percent, String amount) {
+    return '$percent% · $amount';
+  }
+
+  @override
+  String aboutPercent(int percent) {
+    return 'About $percent%';
+  }
+
+  @override
   String transferStats(String amount, String speed) {
     return '$amount · $speed';
   }
@@ -826,6 +841,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordingSaved => 'Recording saved.';
+
+  @override
+  String stopRecordingAt(String time) {
+    return 'Stop recording · $time';
+  }
+
+  @override
+  String get savingRecording => 'Saving…';
+
+  @override
+  String savingFile(String name) {
+    return 'Saving $name…';
+  }
 
   @override
   String get rebootBody => 'Unsaved work in open apps is lost.';
@@ -1023,29 +1051,121 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get apkWaiting => 'Waiting';
+  String get apkWaiting => 'Waiting for its turn';
 
   @override
-  String get apkCopying => 'Copying to the device…';
+  String get apkCopying => 'Step 1 of 2: copying the APK to the device…';
 
   @override
   String apkCopyingStats(String stats) {
-    return 'Copying to the device · $stats';
+    return 'Step 1 of 2: copying the APK to the device · $stats';
   }
 
   @override
+  String get apkInstalling =>
+      'Step 2 of 2: Android is checking and installing the app. It does not say how far it is.';
+
+  @override
   String get apkTakingLong =>
-      'Still installing. Check the device: it may be asking you to confirm.';
+      'Step 2 of 2: still installing. A large app can take a few minutes, but look at the device too: it may be asking you to confirm.';
 
   @override
-  String get apkConfirm => 'Confirm the installation on the device.';
+  String get apkConfirm =>
+      'Waiting for you: unlock the device and confirm the installation on its screen.';
 
   @override
-  String get apkInstalled => 'Installed';
+  String get apkInstalled =>
+      'Installed. The app is ready to open on the device.';
 
   @override
-  String installingOfMany(int index, int count) {
-    return 'Installing $index of $count';
+  String apkInstalledNamed(String name) {
+    return '$name is installed on the device.';
+  }
+
+  @override
+  String apkNotInstalled(String name) {
+    return '$name was not installed';
+  }
+
+  @override
+  String apkFailureDetail(String advice, String reason) {
+    return '$advice ($reason)';
+  }
+
+  @override
+  String get apkDowngrade =>
+      'The device already has a newer version of this app. To go back to this one, uninstall the app first; that removes its data.';
+
+  @override
+  String get apkDifferentSignature =>
+      'The device has this app from a different source, signed with another key. Uninstall that one first; that removes its data.';
+
+  @override
+  String get apkNoSpace =>
+      'The device does not have enough free storage. Free some up, then try again.';
+
+  @override
+  String get apkNeedsNewerAndroid =>
+      'This app needs a newer version of Android than the device has.';
+
+  @override
+  String get apkMadeForOldAndroid =>
+      'This app was made for a version of Android that the device no longer accepts. Look for a newer version of the app.';
+
+  @override
+  String get apkWrongProcessor =>
+      'This APK is for a different kind of processor. Look for the one that matches the ABI on the Overview page.';
+
+  @override
+  String get apkIncompleteApp =>
+      'This APK is only one part of a split app and cannot be installed alone. Look for a single, complete APK.';
+
+  @override
+  String get apkNotAllowed =>
+      'The device did not allow the installation. Accept it on the screen. Some phones also need “Install via USB” turned on in Developer options.';
+
+  @override
+  String get apkCancelled =>
+      'The installation was cancelled on the device. Try again and confirm it there.';
+
+  @override
+  String get apkBlockedByCheck =>
+      'The device’s app check, such as Google Play Protect, blocked this app or did not finish.';
+
+  @override
+  String get apkDamagedFile =>
+      'This file is damaged or not a valid APK. Download it again.';
+
+  @override
+  String get apkUnsigned =>
+      'This APK is not signed properly, and Android only installs signed apps.';
+
+  @override
+  String get apkTestOnly =>
+      'This is a test build, which Android does not install this way. Use a release build of the app.';
+
+  @override
+  String get apkConflictsWithApp =>
+      'Another app on the device already provides something this app defines. Uninstall that app first.';
+
+  @override
+  String get apkMissingFeature =>
+      'This app needs hardware or software that the device does not have.';
+
+  @override
+  String get apkDisconnected =>
+      'The connection to the device was lost. Reconnect it, then try again.';
+
+  @override
+  String get apkNoAnswer =>
+      'The device did not finish in time. It may still be waiting for you to confirm on its screen.';
+
+  @override
+  String get apkRefused => 'Android refused to install this app.';
+
+  @override
+  String installingOfMany(int index, int count, int percent) {
+    return 'Installing $index of $count · $percent%';
   }
 
   @override
@@ -1062,6 +1182,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String installedSome(int installed, int failed) {
     return '$installed installed, $failed failed';
+  }
+
+  @override
+  String batchProgress(int percent, int finished, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$finished of $total devices done',
+      one: '$finished of 1 device done',
+    );
+    return '$percent% · $_temp0';
   }
 
   @override
@@ -1396,8 +1527,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolDownloading => 'Downloading…';
 
   @override
-  String toolDownloadingPercent(String percent) {
-    return 'Downloading… $percent%';
+  String toolDownloadingStats(String stats) {
+    return 'Downloading · $stats';
   }
 
   @override

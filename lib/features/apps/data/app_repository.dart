@@ -8,7 +8,7 @@ final RegExp _safeName = RegExp(r'^[A-Za-z0-9_.]+$');
 final class AppRepository {
   const AppRepository(this._adb);
 
-  static const Duration _transferTimeout = Duration(minutes: 5);
+  static const Duration _uninstallTimeout = Duration(minutes: 5);
 
   final AdbClient _adb;
 
@@ -46,27 +46,18 @@ final class AppRepository {
 
   Future<void> uninstall(String serial, String name) async => _adb.output(
     ['-s', serial, 'uninstall', _checked(name)],
-    timeout: _transferTimeout,
+    timeout: _uninstallTimeout,
     announce: true,
   );
 
-  /// Copies every APK of the package (split apps have several) into
-  /// [directory].
-  Future<void> saveApks(String serial, String name, String directory) async {
+  /// Where the package's APKs are on the device. Split apps have several.
+  Future<List<String>> apkPaths(String serial, String name) async {
     final output = await _adb.shell(serial, 'pm path ${_checked(name)}');
-    final paths = [
+    return [
       for (final line in output.split('\n'))
         if (line.trim().startsWith('package:'))
           line.trim().substring('package:'.length),
     ];
-    for (final path in paths) {
-      final file = path.split('/').last;
-      await _adb.output(
-        ['-s', serial, 'pull', path, '$directory/$name-$file'],
-        timeout: _transferTimeout,
-        announce: true,
-      );
-    }
   }
 
   Future<void> setPermission(

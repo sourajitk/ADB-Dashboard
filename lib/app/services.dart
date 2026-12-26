@@ -3,6 +3,7 @@ import '../core/adb/command_log.dart';
 import '../features/about/app_updates.dart';
 import '../features/about/link_opener.dart';
 import '../features/apps/data/apk_installer.dart';
+import '../features/apps/data/apk_saver.dart';
 import '../features/apps/data/app_catalog.dart';
 import '../features/apps/data/app_repository.dart';
 import '../features/apps/data/device_helper.dart';
@@ -47,6 +48,7 @@ final class AppServices {
        performance = PerformanceRepository(adb) {
     recorder = ScreenRecorder(deviceInfo);
     installer = ApkInstaller(adb, files);
+    saver = ApkSaver(apps, files);
     arranger = FileArranger(adb, files);
     batch = BatchController(
       installer: installer,
@@ -79,6 +81,7 @@ final class AppServices {
   final FileRepository files;
   late final FileArranger arranger;
   late final ApkInstaller installer;
+  late final ApkSaver saver;
   final DeviceInfoRepository deviceInfo;
   final ControlsRepository controls;
   final PerformanceRepository performance;

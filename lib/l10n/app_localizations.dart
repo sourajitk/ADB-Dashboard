@@ -520,6 +520,12 @@ abstract class AppLocalizations {
   /// **'Update package sent.'**
   String get sideloadSent;
 
+  /// No description provided for @sideloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing {file} on {name}…'**
+  String sideloading(String file, String name);
+
   /// No description provided for @fixOtherTitle.
   ///
   /// In en, this message translates to:
@@ -1288,6 +1294,18 @@ abstract class AppLocalizations {
   /// **'{copied} of {total}'**
   String copiedOfTotal(String copied, String total);
 
+  /// No description provided for @percentAndAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% · {amount}'**
+  String percentAndAmount(int percent, String amount);
+
+  /// No description provided for @aboutPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'About {percent}%'**
+  String aboutPercent(int percent);
+
   /// No description provided for @transferStats.
   ///
   /// In en, this message translates to:
@@ -1479,6 +1497,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recording saved.'**
   String get recordingSaved;
+
+  /// No description provided for @stopRecordingAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording · {time}'**
+  String stopRecordingAt(String time);
+
+  /// No description provided for @savingRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get savingRecording;
+
+  /// No description provided for @savingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving {name}…'**
+  String savingFile(String name);
 
   /// No description provided for @rebootBody.
   ///
@@ -1867,44 +1903,176 @@ abstract class AppLocalizations {
   /// No description provided for @apkWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Waiting'**
+  /// **'Waiting for its turn'**
   String get apkWaiting;
 
   /// No description provided for @apkCopying.
   ///
   /// In en, this message translates to:
-  /// **'Copying to the device…'**
+  /// **'Step 1 of 2: copying the APK to the device…'**
   String get apkCopying;
 
   /// No description provided for @apkCopyingStats.
   ///
   /// In en, this message translates to:
-  /// **'Copying to the device · {stats}'**
+  /// **'Step 1 of 2: copying the APK to the device · {stats}'**
   String apkCopyingStats(String stats);
+
+  /// No description provided for @apkInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2 of 2: Android is checking and installing the app. It does not say how far it is.'**
+  String get apkInstalling;
 
   /// No description provided for @apkTakingLong.
   ///
   /// In en, this message translates to:
-  /// **'Still installing. Check the device: it may be asking you to confirm.'**
+  /// **'Step 2 of 2: still installing. A large app can take a few minutes, but look at the device too: it may be asking you to confirm.'**
   String get apkTakingLong;
 
   /// No description provided for @apkConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Confirm the installation on the device.'**
+  /// **'Waiting for you: unlock the device and confirm the installation on its screen.'**
   String get apkConfirm;
 
   /// No description provided for @apkInstalled.
   ///
   /// In en, this message translates to:
-  /// **'Installed'**
+  /// **'Installed. The app is ready to open on the device.'**
   String get apkInstalled;
+
+  /// No description provided for @apkInstalledNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is installed on the device.'**
+  String apkInstalledNamed(String name);
+
+  /// No description provided for @apkNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was not installed'**
+  String apkNotInstalled(String name);
+
+  /// No description provided for @apkFailureDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{advice} ({reason})'**
+  String apkFailureDetail(String advice, String reason);
+
+  /// No description provided for @apkDowngrade.
+  ///
+  /// In en, this message translates to:
+  /// **'The device already has a newer version of this app. To go back to this one, uninstall the app first; that removes its data.'**
+  String get apkDowngrade;
+
+  /// No description provided for @apkDifferentSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'The device has this app from a different source, signed with another key. Uninstall that one first; that removes its data.'**
+  String get apkDifferentSignature;
+
+  /// No description provided for @apkNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'The device does not have enough free storage. Free some up, then try again.'**
+  String get apkNoSpace;
+
+  /// No description provided for @apkNeedsNewerAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'This app needs a newer version of Android than the device has.'**
+  String get apkNeedsNewerAndroid;
+
+  /// No description provided for @apkMadeForOldAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'This app was made for a version of Android that the device no longer accepts. Look for a newer version of the app.'**
+  String get apkMadeForOldAndroid;
+
+  /// No description provided for @apkWrongProcessor.
+  ///
+  /// In en, this message translates to:
+  /// **'This APK is for a different kind of processor. Look for the one that matches the ABI on the Overview page.'**
+  String get apkWrongProcessor;
+
+  /// No description provided for @apkIncompleteApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This APK is only one part of a split app and cannot be installed alone. Look for a single, complete APK.'**
+  String get apkIncompleteApp;
+
+  /// No description provided for @apkNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'The device did not allow the installation. Accept it on the screen. Some phones also need “Install via USB” turned on in Developer options.'**
+  String get apkNotAllowed;
+
+  /// No description provided for @apkCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The installation was cancelled on the device. Try again and confirm it there.'**
+  String get apkCancelled;
+
+  /// No description provided for @apkBlockedByCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'The device’s app check, such as Google Play Protect, blocked this app or did not finish.'**
+  String get apkBlockedByCheck;
+
+  /// No description provided for @apkDamagedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is damaged or not a valid APK. Download it again.'**
+  String get apkDamagedFile;
+
+  /// No description provided for @apkUnsigned.
+  ///
+  /// In en, this message translates to:
+  /// **'This APK is not signed properly, and Android only installs signed apps.'**
+  String get apkUnsigned;
+
+  /// No description provided for @apkTestOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a test build, which Android does not install this way. Use a release build of the app.'**
+  String get apkTestOnly;
+
+  /// No description provided for @apkConflictsWithApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Another app on the device already provides something this app defines. Uninstall that app first.'**
+  String get apkConflictsWithApp;
+
+  /// No description provided for @apkMissingFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'This app needs hardware or software that the device does not have.'**
+  String get apkMissingFeature;
+
+  /// No description provided for @apkDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the device was lost. Reconnect it, then try again.'**
+  String get apkDisconnected;
+
+  /// No description provided for @apkNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The device did not finish in time. It may still be waiting for you to confirm on its screen.'**
+  String get apkNoAnswer;
+
+  /// No description provided for @apkRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Android refused to install this app.'**
+  String get apkRefused;
 
   /// No description provided for @installingOfMany.
   ///
   /// In en, this message translates to:
-  /// **'Installing {index} of {count}'**
-  String installingOfMany(int index, int count);
+  /// **'Installing {index} of {count} · {percent}%'**
+  String installingOfMany(int index, int count, int percent);
 
   /// No description provided for @installedAll.
   ///
@@ -1917,6 +2085,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{installed} installed, {failed} failed'**
   String installedSome(int installed, int failed);
+
+  /// No description provided for @batchProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% · {total, plural, =1{{finished} of 1 device done} other{{finished} of {total} devices done}}'**
+  String batchProgress(int percent, int finished, int total);
 
   /// No description provided for @commandLabel.
   ///
@@ -2470,11 +2644,11 @@ abstract class AppLocalizations {
   /// **'Downloading…'**
   String get toolDownloading;
 
-  /// No description provided for @toolDownloadingPercent.
+  /// No description provided for @toolDownloadingStats.
   ///
   /// In en, this message translates to:
-  /// **'Downloading… {percent}%'**
-  String toolDownloadingPercent(String percent);
+  /// **'Downloading · {stats}'**
+  String toolDownloadingStats(String stats);
 
   /// No description provided for @toolInstalling.
   ///

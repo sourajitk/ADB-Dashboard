@@ -11,6 +11,9 @@ final class FakeAdbClient implements AdbClient {
   /// Keeps a command running until the future it gives completes.
   Future<void>? Function(String command)? hold;
   final List<String> commands = [];
+
+  /// Where to send what a command prints while it runs, by command.
+  final Map<String, void Function(String text)> outputs = {};
   final List<StreamController<String>> streams = [];
   bool isClosed = false;
 
@@ -21,9 +24,13 @@ final class FakeAdbClient implements AdbClient {
     List<String> arguments, {
     Duration timeout = const Duration(seconds: 30),
     bool announce = false,
+    void Function(String text)? onOutput,
   }) async {
     final command = arguments.join(' ');
     commands.add(command);
+    if (onOutput != null) {
+      outputs[command] = onOutput;
+    }
     await hold?.call(command);
     return respond(command);
   }

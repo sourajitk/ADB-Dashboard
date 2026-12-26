@@ -118,16 +118,35 @@ class _RecordButton extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: services.recorder,
     builder: (context, _) {
-      final isRecording = services.recorder.isRecording(serial);
+      final l10n = context.l10n;
+      final recording = services.recorder.of(serial);
+      if (recording == null) {
+        return OutlinedButton.icon(
+          onPressed: () => _start(context),
+          icon: const Icon(Icons.videocam_outlined),
+          label: Text(l10n.recordScreen),
+        );
+      }
+      final isSaving = recording.saving != null;
       return OutlinedButton.icon(
-        onPressed: isRecording
-            ? () => report(context, services.recorder.stop(serial))
-            : () => _start(context),
-        icon: Icon(isRecording ? Icons.stop : Icons.videocam_outlined),
+        onPressed: isSaving
+            ? null
+            : () => report(context, services.recorder.stop(serial)),
+        icon: Icon(isSaving ? Icons.download : Icons.stop),
         label: Text(
-          isRecording ? context.l10n.stopRecording : context.l10n.recordScreen,
+          isSaving
+              ? l10n.savingRecording
+              : l10n.stopRecordingAt(_clock(recording.elapsed)),
+          // Digits of one width keep the button from moving every second.
+          style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
         ),
       );
     },
   );
+
+  /// Minutes and seconds, as in "1:05".
+  String _clock(Duration time) {
+    final seconds = time.inSeconds % Duration.secondsPerMinute;
+    return '${time.inMinutes}:${'$seconds'.padLeft(2, '0')}';
+  }
 }

@@ -228,7 +228,9 @@ class _DeviceAction extends StatelessWidget {
     }
     if (device.state == DeviceState.sideload) {
       return FilledButton.tonal(
-        onPressed: () => _sideload(context),
+        onPressed: controller.sideloads.containsKey(device.serial)
+            ? null
+            : () => _sideload(context),
         child: Text(l10n.sideloadAction),
       );
     }

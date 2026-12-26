@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../domain/device.dart';
 import '../domain/mdns_service.dart';
 
@@ -35,3 +37,14 @@ List<MdnsService> parseMdnsServices(String output) => [
     if (_mdnsLine.firstMatch(line.trim()) case final match?)
       MdnsService(name: match[1]!, type: match[2]!, address: match[3]!),
 ];
+
+/// adb's progress, as in `serving: 'update.zip'  (~47%)`, or `  47%` to old
+/// recoveries.
+final RegExp _sideloadPercent = RegExp(r'(?:\(~| )(\d{1,3})%');
+
+/// The latest percentage in what `adb sideload` printed, or null if there is
+/// none.
+int? parseSideloadPercent(String output) {
+  final last = _sideloadPercent.allMatches(output).lastOrNull;
+  return last == null ? null : math.min(100, int.parse(last[1]!));
+}

@@ -5,6 +5,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/transfer_status.dart';
 import '../../domain/apk_install.dart';
+import 'install_messages.dart';
 
 /// One APK on its way to a device: its name, and which phase it is in. Stands
 /// out while the device waits for the user.
@@ -84,12 +85,12 @@ class ApkProgress extends StatelessWidget {
         stats == null
             ? l10n.apkCopying
             : l10n.apkCopyingStats(describeCopy(l10n, stats)),
-      ApkPhase.installing => l10n.toolInstalling,
+      ApkPhase.installing => l10n.apkInstalling,
       ApkPhase.takingLong => l10n.apkTakingLong,
       ApkPhase.confirming => l10n.apkConfirm,
       ApkPhase.done => l10n.apkInstalled,
       ApkPhase.failed =>
-        error == null ? l10n.resultFailed : describeError(l10n, error),
+        error == null ? l10n.resultFailed : describeInstallError(l10n, error),
     };
   }
 }

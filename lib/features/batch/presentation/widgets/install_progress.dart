@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/l10n.dart';
+import '../../../../shared/transfer_status.dart';
 import '../../../apps/domain/apk_install.dart';
 import '../../../apps/presentation/widgets/apk_progress.dart';
 import '../../domain/batch.dart';
@@ -56,6 +57,7 @@ class InstallProgress extends StatelessWidget {
       BatchStatus.running => l10n.installingOfMany(
         math.min(finished + 1, total),
         total,
+        wholePercent(result.fraction ?? 0),
       ),
       BatchStatus.succeeded => l10n.installedAll(total),
       BatchStatus.failed => l10n.installedSome(total - failed, failed),

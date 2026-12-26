@@ -35,21 +35,23 @@ final class ApkInstaller {
     String serial,
     String apkPath, {
     required InstallListener onProgress,
-  }) => AppDataStaging(_adb).withFolder(serial, (folder) async {
+  }) {
     onProgress(ApkPhase.copying);
-    await _files.push(
-      serial,
-      apkPath,
-      folder,
-      onProgress: (stats) => onProgress(ApkPhase.copying, stats),
-    );
-    onProgress(ApkPhase.installing);
-    await _watching(
-      serial,
-      onProgress,
-      () => _install(serial, folder, fileName(apkPath)),
-    );
-  });
+    return AppDataStaging(_adb).withFolder(serial, (folder) async {
+      await _files.push(
+        serial,
+        apkPath,
+        folder,
+        onProgress: (stats) => onProgress(ApkPhase.copying, stats),
+      );
+      onProgress(ApkPhase.installing);
+      await _watching(
+        serial,
+        onProgress,
+        () => _install(serial, folder, fileName(apkPath)),
+      );
+    });
+  }
 
   Future<void> _install(String serial, String folder, String name) async {
     final apk = shellQuote('$folder/$name');

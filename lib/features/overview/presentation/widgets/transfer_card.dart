@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/file_dialogs.dart';
+import '../../../../shared/file_name.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/section_card.dart';
 import '../../../../shared/transfer_status.dart';
 import '../../../apps/presentation/widgets/apk_progress.dart';
+import '../../../apps/presentation/widgets/install_messages.dart';
 import '../overview_controller.dart';
 
 class TransferCard extends StatelessWidget {
@@ -20,11 +22,7 @@ class TransferCard extends StatelessWidget {
   Future<void> _install(BuildContext context) async {
     final path = await dialogs.pickFile(extensions: ['apk']);
     if (path != null && context.mounted) {
-      await report(
-        context,
-        overview.install(path),
-        success: context.l10n.actionDone,
-      );
+      await reportInstall(context, fileName(path), overview.install(path));
     }
   }
 

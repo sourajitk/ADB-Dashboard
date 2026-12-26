@@ -2,13 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/dimensions.dart';
 import '../../../app/services.dart';
+import '../../../shared/file_name.dart';
 import '../../../shared/l10n.dart';
 import '../../../shared/page_layout.dart';
+import '../../../shared/transfer_status.dart';
 import 'apps_controller.dart';
 import 'widgets/apk_progress.dart';
 import 'widgets/app_details_panel.dart';
 import 'widgets/app_filters.dart';
 import 'widgets/app_table.dart';
+import 'widgets/install_messages.dart';
 
 class AppsScreen extends StatefulWidget {
   const AppsScreen({
@@ -40,6 +43,7 @@ class _AppsScreenState extends State<AppsScreen> {
       catalog: widget.services.catalog,
       icons: widget.services.icons,
       installer: widget.services.installer,
+      saver: widget.services.saver,
     );
     _apps.load().ignore();
   }
@@ -53,11 +57,7 @@ class _AppsScreenState extends State<AppsScreen> {
   Future<void> _install() async {
     final path = await widget.services.dialogs.pickFile(extensions: ['apk']);
     if (path != null && mounted) {
-      await report(
-        context,
-        _apps.install(path),
-        success: context.l10n.actionDone,
-      );
+      await reportInstall(context, fileName(path), _apps.install(path));
     }
   }
 
@@ -82,19 +82,34 @@ class _AppsScreenState extends State<AppsScreen> {
           ],
         ),
         AppFilters(apps: _apps),
-        if (_apps.installing case final install?)
-          Card.filled(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: ApkProgress(install: install),
-            ),
-          )
-        else if (_apps.isBusy || _apps.isLoading)
-          const LinearProgressIndicator(),
+        ?_buildStatus(),
         Expanded(child: _buildContent()),
       ],
     ),
   );
+
+  /// What is running at the moment, in as much detail as is known.
+  Widget? _buildStatus() {
+    if (_apps.installing case final install?) {
+      return Card.filled(
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: ApkProgress(install: install),
+        ),
+      );
+    }
+    if (_apps.saving case final saving?) {
+      return Card.filled(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: TransferStatus(transfer: saving),
+        ),
+      );
+    }
+    return _apps.isBusy || _apps.isLoading
+        ? const LinearProgressIndicator()
+        : null;
+  }
 
   /// How many apps there are, once that is known.
   String _summary(BuildContext context) {

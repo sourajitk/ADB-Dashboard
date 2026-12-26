@@ -1,13 +1,21 @@
+import 'dart:async';
+
 import '../../../core/adb/adb_client.dart';
+import '../../../core/copy_reporter.dart';
+import '../../../core/transfer.dart';
+import '../../files/data/local_size.dart';
 import '../domain/device.dart';
 import '../domain/mdns_service.dart';
 import 'device_parsers.dart';
 
 /// Device discovery and connection operations.
 final class DeviceRepository {
-  DeviceRepository(this._adb);
+  DeviceRepository(this._adb, {this._localSize = localSize});
 
   final AdbClient _adb;
+
+  /// Measures a file on this computer.
+  final Future<int?> Function(String path) _localSize;
   final Map<String, _Details> _details = {};
 
   Future<List<Device>> devices() async {
@@ -62,18 +70,50 @@ final class DeviceRepository {
   Future<void> reboot(String serial) =>
       _adb.output(['-s', serial, 'reboot'], announce: true);
 
-  /// Sends an update package to a device waiting in sideload mode. Some adb
-  /// versions exit with an error after a transfer that completed, though
-  /// they have printed their transfer summary; that counts as success.
-  Future<void> sideload(String serial, String path) async {
+  /// Sends an update package to a device waiting in sideload mode, which
+  /// reads it as it installs.
+  Future<void> sideload(
+    String serial,
+    String path, {
+    required CopyListener onProgress,
+  }) async {
+    int? size;
+    unawaited(_localSize(path).then((found) => size = found));
+    final reporter = CopyReporter(onProgress, isEstimate: true);
     final result = await _adb.run(
       ['-s', serial, 'sideload', path],
       timeout: const Duration(minutes: 30),
       announce: true,
+      onOutput: (text) {
+        final percent = parseSideloadPercent(text);
+        if (percent != null) {
+          _reportSideload(percent, size, reporter, onProgress);
+        }
+      },
     );
-    if (result.exitCode != 0 && !result.stdout.contains('Total xfer')) {
-      throw AdbException(AdbFailure.commandFailed, result.message);
+    if (result.exitCode != 0) {
+      // With this summary adb did its part, but the device reported failure.
+      final isRefused = result.stdout.contains('Total xfer');
+      throw AdbException(
+        AdbFailure.commandFailed,
+        isRefused ? 'The device could not install it.' : result.message,
+      );
     }
+  }
+
+  void _reportSideload(
+    int percent,
+    int? size,
+    CopyReporter reporter,
+    CopyListener onProgress,
+  ) {
+    if (size == null) {
+      onProgress(CopyStats(copied: percent, total: 100, isEstimate: true));
+      return;
+    }
+    // adb counts sending the whole package once as 47%, as the device reads
+    // it about twice: to verify it and to install it.
+    reporter.add(percent * size ~/ 47, 100 * size ~/ 47);
   }
 
   Future<void> restartServer() async {

@@ -15,6 +15,7 @@ import 'widgets/device_table.dart';
 import 'widgets/nearby_section.dart';
 import 'widgets/refresh_button.dart';
 import 'widgets/server_footer.dart';
+import 'widgets/sideload_status.dart';
 
 class DevicesScreen extends StatefulWidget {
   const DevicesScreen({
@@ -151,6 +152,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
     }
     return ListView(
       children: [
+        SideloadStatus(sideloads: controller.sideloads.values),
         _LinkFilter(
           selected: _link,
           onSelected: (link) => setState(() => _link = link),

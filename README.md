@@ -39,6 +39,9 @@ See what each screen looks like in [screenshots](screenshots/README.md).
 - **Batch:** install one or more APKs, run a command, take screenshots or
   reboot across several devices, with saved commands. Shows how far each APK
   is, and when the phone waits for you to confirm.
+- **Progress:** installs, file copies, saved APKs and recordings, and tool
+  downloads show their percentage, size and speed. Sideloading shows adb’s
+  own estimate. When an APK is refused, the app says why and what to do.
 - **First launch:** a guide to getting a phone ready and connected, with a
   section for downloading adb and scrcpy. Settings can show it again.
 - **Tools:** downloads the latest adb and scrcpy and checks for newer
@@ -164,7 +167,6 @@ This app was made using assistance provided by AI tools like Claude Code using m
 ## Future plans
 
 - Drag and drop for APKs and files.
-- Percentage progress for file transfers.
 - Filtering logcat by app.
 - App sizes and a "running" filter in the app list.
 - Tray popover.

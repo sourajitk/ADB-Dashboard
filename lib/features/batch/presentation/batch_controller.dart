@@ -31,13 +31,17 @@ final class BatchController extends SafeChangeNotifier {
   bool get isRunning => _isRunning;
 
   /// How much of the run is done on all devices together, from 0 to 1, or
-  /// null when that cannot be measured.
+  /// null while there is nothing to tell. A device whose action cannot be
+  /// measured counts once it has finished.
   double? get fraction {
-    final fractions = [for (final r in _results.values) ?r.fraction];
-    return fractions.isEmpty || fractions.length < _results.length
-        ? null
-        : fractions.reduce((a, b) => a + b) / fractions.length;
+    var done = 0.0;
+    for (final result in _results.values) {
+      done += result.fraction ?? (result.isFinished ? 1 : 0);
+    }
+    return done == 0 ? null : done / _results.length;
   }
+
+  int get finishedCount => _results.values.where((r) => r.isFinished).length;
 
   /// Online devices take part unless the user unticks them.
   bool isSelected(Device device) =>

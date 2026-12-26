@@ -16,6 +16,11 @@ if [ "$1" = logcat ]; then
   echo started
   exec sleep 60
 fi
+if [ "$1" = sideload ]; then
+  printf '\r(~1%%)'
+  sleep 0.3
+  printf '\r(~2%%)'
+fi
 ''';
 
 void main() {
@@ -47,6 +52,22 @@ void main() {
     await ended.future.timeout(const Duration(seconds: 5));
     expect(await log.readAsLines(), ['logcat', 'kill-server']);
     await lines.cancel();
+  });
+
+  test('passes on output while the command runs', () async {
+    final pieces = <String>[];
+    var isDone = false;
+    final result = await adb.run(
+      ['sideload'],
+      onOutput: (text) {
+        expect(isDone, isFalse);
+        pieces.add(text);
+      },
+    );
+    isDone = true;
+
+    expect(pieces, ['\r(~1%)', '\r(~2%)']);
+    expect(result.stdout, pieces.join());
   });
 
   test('runs nothing after closing, which would restart the server', () async {

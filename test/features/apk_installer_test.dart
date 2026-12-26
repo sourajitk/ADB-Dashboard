@@ -116,12 +116,12 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Installing 2 of 3'), findsOneWidget);
+    expect(find.text('Installing 2 of 3 · 50%'), findsOneWidget);
     expect(
-      find.text('Confirm the installation on the device.'),
+      find.textContaining('confirm the installation on its screen'),
       findsOneWidget,
     );
-    expect(find.text('Waiting'), findsOneWidget);
+    expect(find.text('Waiting for its turn'), findsOneWidget);
     final bar = tester.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     );

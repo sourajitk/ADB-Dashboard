@@ -5,9 +5,14 @@ import 'package:flutter/foundation.dart';
 import '../../../core/adb/adb_client.dart';
 import '../../../core/adb/attempt.dart';
 import '../../../core/safe_change_notifier.dart';
+import '../../../core/transfer.dart';
+import '../../../shared/file_name.dart';
 import '../data/device_repository.dart';
 import '../domain/device.dart';
 import '../domain/mdns_service.dart';
+
+/// An update package on its way to a device.
+typedef Sideload = ({String deviceName, Transfer transfer});
 
 /// Owns the live device list and the currently selected device.
 final class DevicesController extends SafeChangeNotifier {
@@ -30,6 +35,7 @@ final class DevicesController extends SafeChangeNotifier {
   String? _selectedSerial;
   bool _hasLoaded = false;
   bool _isSearching = false;
+  Map<String, Sideload> _sideloads = const {};
   Timer? _timer;
   Timer? _searchTimer;
   Future<void>? _refreshing;
@@ -38,6 +44,9 @@ final class DevicesController extends SafeChangeNotifier {
 
   /// Services on the network that are not connected yet.
   List<MdnsService> get nearby => _nearby;
+
+  /// The update packages being sent, by the device's serial.
+  Map<String, Sideload> get sideloads => _sideloads;
 
   AdbException? get error => _error;
 
@@ -93,8 +102,29 @@ final class DevicesController extends SafeChangeNotifier {
   Future<AdbException?> reboot(Device device) =>
       _act(() => _repository.reboot(device.serial));
 
-  Future<AdbException?> sideload(Device device, String path) =>
-      _act(() => _repository.sideload(device.serial, path));
+  Future<AdbException?> sideload(Device device, String path) async {
+    final Device(:serial, :name) = device;
+    final sending = Transfer(fileName(path));
+    void show(Transfer transfer) {
+      _sideloads = {
+        ..._sideloads,
+        serial: (deviceName: name, transfer: transfer),
+      };
+      notifyListeners();
+    }
+
+    show(sending);
+    final error = await _act(
+      () => _repository.sideload(
+        serial,
+        path,
+        onProgress: (stats) => show(sending.withStats(stats)),
+      ),
+    );
+    _sideloads = {..._sideloads}..remove(serial);
+    notifyListeners();
+    return error;
+  }
 
   Future<AdbException?> restartServer() => _act(_repository.restartServer);
 

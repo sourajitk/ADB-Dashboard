@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'speed_meter.dart';
 import 'transfer.dart';
-
-/// Samples the speed is averaged over.
-const int _window = 4;
 
 /// Runs [copy] and follows it by measuring its destination, since adb reports
 /// no progress to another program. [total] is the size of the source and
@@ -18,8 +16,7 @@ Future<void> measureCopy({
 }) async {
   final size = await total();
   onProgress(CopyStats(copied: 0, total: size));
-  // Each sample is the timer tick it was taken on, and the bytes then.
-  final samples = [(0, 0)];
+  final speed = SpeedMeter();
   var isDone = false;
   var isMeasuring = false;
 
@@ -31,17 +28,11 @@ Future<void> measureCopy({
       return;
     }
     final bytes = size == null ? found : math.min(found, size);
-    samples.add((tick, bytes));
-    if (samples.length > _window) {
-      samples.removeAt(0);
-    }
-    final (since, before) = samples.first;
-    final seconds = (tick - since) * interval.inMilliseconds / 1000;
     onProgress(
       CopyStats(
         copied: bytes,
         total: size,
-        bytesPerSecond: math.max(0, bytes - before) / seconds,
+        bytesPerSecond: speed.add(interval * tick, bytes),
       ),
     );
   }

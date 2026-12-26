@@ -5,8 +5,10 @@ import 'dart:typed_data';
 import '../../../core/adb/adb_client.dart';
 import '../../../core/adb/attempt.dart';
 import '../../../core/safe_change_notifier.dart';
+import '../../../core/transfer.dart';
 import '../../../shared/file_name.dart';
 import '../data/apk_installer.dart';
+import '../data/apk_saver.dart';
 import '../data/app_catalog.dart';
 import '../data/app_repository.dart';
 import '../data/icon_repository.dart';
@@ -22,12 +24,14 @@ final class AppsController extends SafeChangeNotifier {
     required this._catalog,
     required this._icons,
     required this._installer,
+    required this._saver,
   });
 
   final AppRepository _repository;
   final AppCatalog _catalog;
   final AppIconRepository _icons;
   final ApkInstaller _installer;
+  final ApkSaver _saver;
   final String serial;
 
   AppListing _listing = const AppListing(apps: []);
@@ -40,6 +44,7 @@ final class AppsController extends SafeChangeNotifier {
   bool _isLoading = false;
   bool _isBusy = false;
   ApkInstall? _install;
+  Transfer? _saving;
   int _loadRequest = 0;
   int _permissionsRequest = 0;
 
@@ -83,6 +88,9 @@ final class AppsController extends SafeChangeNotifier {
 
   /// The APK being installed, or null when none is.
   ApkInstall? get installing => _install;
+
+  /// The APK being saved to this computer, or null when none is.
+  Transfer? get saving => _saving;
 
   Future<void> load() async {
     final request = ++_loadRequest;
@@ -196,8 +204,22 @@ final class AppsController extends SafeChangeNotifier {
   Future<AdbException?> clearData(String package) =>
       _act(() => _repository.clearData(serial, package));
 
-  Future<AdbException?> saveApks(String package, String directory) =>
-      _act(() => _repository.saveApks(serial, package, directory));
+  Future<AdbException?> saveApks(String package, String directory) async {
+    final error = await _act(
+      () => _saver.save(
+        serial,
+        package,
+        directory,
+        onProgress: (transfer) {
+          _saving = transfer;
+          notifyListeners();
+        },
+      ),
+    );
+    _saving = null;
+    notifyListeners();
+    return error;
+  }
 
   Future<AdbException?> openLink(String package, String link) =>
       _act(() => _repository.openLink(serial, package, link));

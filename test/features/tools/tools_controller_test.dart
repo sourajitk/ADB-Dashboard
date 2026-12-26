@@ -57,17 +57,19 @@ void main() {
     expect(tools.hasMissing, isFalse);
   });
 
-  test('downloads and uses a tool, reporting each percent once', () async {
+  test('downloads and uses a tool, reporting how far it is', () async {
     final tools = _controller();
     await tools.load();
-    final percents = <int?>[];
-    tools.addListener(() => percents.add(tools.stateOf(Tool.adb).percent));
+    final shares = <double?>[];
+    tools.addListener(
+      () => shares.add(tools.stateOf(Tool.adb).download?.fraction),
+    );
 
     await tools.install(Tool.adb);
 
     expect(tools.pathOf(Tool.adb), '/data/tools/adb/37.0.4/run');
     expect(tools.stateOf(Tool.adb).phase, ToolPhase.idle);
-    expect(percents.where((p) => p == 50), hasLength(1));
+    expect(shares, containsAllInOrder([null, 0.5, 1]));
     expect(tools.stateOf(Tool.adb).isWanted, isFalse);
   });
 

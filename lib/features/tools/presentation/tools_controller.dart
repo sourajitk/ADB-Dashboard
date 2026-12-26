@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import '../../../core/copy_reporter.dart';
 import '../../../core/safe_change_notifier.dart';
+import '../../../core/transfer.dart';
 import '../data/http_downloads.dart';
 import '../data/tool_catalog.dart';
 import '../data/tool_store.dart';
@@ -15,7 +17,7 @@ final class ToolState {
     this.latest,
     this.isUnsupported = false,
     this.phase = ToolPhase.idle,
-    this.percent,
+    this.download,
     this.failure,
   });
 
@@ -28,8 +30,8 @@ final class ToolState {
   final bool isUnsupported;
   final ToolPhase phase;
 
-  /// How much of the download is done, 0 to 100, or null when not known.
-  final int? percent;
+  /// How far the download is, or null before it has started.
+  final CopyStats? download;
   final ToolFailure? failure;
 
   bool get isBusy => phase != ToolPhase.idle;
@@ -59,16 +61,16 @@ final class ToolState {
     ToolRelease? latest,
     bool? isUnsupported,
     ToolPhase? phase,
-    int? percent,
+    CopyStats? download,
     ToolFailure? failure,
     bool clearFailure = false,
-    bool clearPercent = false,
+    bool clearDownload = false,
   }) => ToolState(
     installed: installed ?? this.installed,
     latest: latest ?? this.latest,
     isUnsupported: isUnsupported ?? this.isUnsupported,
     phase: phase ?? this.phase,
-    percent: clearPercent ? null : percent ?? this.percent,
+    download: clearDownload ? null : download ?? this.download,
     failure: clearFailure ? null : failure ?? this.failure,
   );
 }
@@ -174,7 +176,7 @@ final class ToolsController extends SafeChangeNotifier {
       (state) => state.copyWith(
         phase: ToolPhase.downloading,
         clearFailure: true,
-        clearPercent: true,
+        clearDownload: true,
       ),
     );
     File? archive;
@@ -187,10 +189,10 @@ final class ToolsController extends SafeChangeNotifier {
         );
         return;
       }
-      archive = await _downloader.download(
-        release,
-        onProgress: (received, total) => _progress(tool, received, total),
+      final reporter = CopyReporter(
+        (stats) => _update(tool, (s) => s.copyWith(download: stats)),
       );
+      archive = await _downloader.download(release, onProgress: reporter.add);
       _update(tool, (s) => s.copyWith(phase: ToolPhase.installing));
       final installed = await _store.install(release, archive);
       _states = {
@@ -204,27 +206,11 @@ final class ToolsController extends SafeChangeNotifier {
         (state) => state.copyWith(
           phase: ToolPhase.idle,
           failure: error.failure,
-          clearPercent: true,
+          clearDownload: true,
         ),
       );
     } finally {
       await _remove(archive);
-    }
-  }
-
-  /// Tells listeners only when a whole percent has passed, as a download
-  /// reports many times a second.
-  void _progress(Tool tool, int received, int? total) {
-    final percent = total == null || total <= 0
-        ? null
-        : (received * 100 ~/ total).clamp(0, 100);
-    if (percent != stateOf(tool).percent) {
-      _update(
-        tool,
-        (state) => percent == null
-            ? state.copyWith(clearPercent: true)
-            : state.copyWith(percent: percent),
-      );
     }
   }
 

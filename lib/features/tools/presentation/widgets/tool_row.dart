@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/dimensions.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/l10n.dart';
+import '../../../../shared/transfer_status.dart';
 import '../../domain/tool.dart';
 import '../tools_controller.dart';
 
@@ -42,7 +43,10 @@ class ToolRow extends StatelessWidget {
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
               if (state.phase == ToolPhase.downloading)
-                _Progress(percent: state.percent, label: _status(l10n)),
+                _Progress(
+                  fraction: state.download?.fraction,
+                  label: _status(l10n),
+                ),
             ],
           ),
         ),
@@ -74,13 +78,13 @@ class ToolRow extends StatelessWidget {
   };
 
   String _status(AppLocalizations l10n) {
-    final percent = state.percent;
+    final download = state.download;
     return switch (state.phase) {
       ToolPhase.checking => l10n.toolChecking,
       ToolPhase.downloading =>
-        percent == null
+        download == null
             ? l10n.toolDownloading
-            : l10n.toolDownloadingPercent('$percent'),
+            : l10n.toolDownloadingStats(describeCopy(l10n, download)),
       ToolPhase.installing => l10n.toolInstalling,
       ToolPhase.idle => _idleStatus(l10n),
     };
@@ -106,16 +110,16 @@ class ToolRow extends StatelessWidget {
 }
 
 class _Progress extends StatelessWidget {
-  const _Progress({required this.percent, required this.label});
+  const _Progress({required this.fraction, required this.label});
 
-  final int? percent;
+  final double? fraction;
   final String label;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 6),
     child: LinearProgressIndicator(
-      value: percent == null ? null : percent! / 100,
+      value: fraction,
       semanticsLabel: label,
       borderRadius: BorderRadius.circular(4),
     ),

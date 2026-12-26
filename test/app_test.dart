@@ -435,12 +435,12 @@ void main() {
     await tester.tap(find.text('Install APK'));
     await settle();
     expect(find.text('a.apk'), findsOneWidget);
-    expect(find.text('Installing…'), findsOneWidget);
+    expect(find.textContaining('Step 2 of 2'), findsOneWidget);
 
     install.complete();
     await settle();
     expect(find.text('a.apk'), findsNothing);
-    expect(find.text('Done.'), findsOneWidget);
+    expect(find.text('a.apk is installed on the device.'), findsOneWidget);
     await closeApp(tester);
   });
 
@@ -527,7 +527,7 @@ void main() {
       contains('/y/c.apk'),
     ]);
     expect(find.text('1 installed, 1 failed'), findsOneWidget);
-    expect(find.text('Installed'), findsOneWidget);
+    expect(find.textContaining('ready to open'), findsOneWidget);
     expect(find.textContaining('too old'), findsOneWidget);
 
     // A small window scrolls down to it.

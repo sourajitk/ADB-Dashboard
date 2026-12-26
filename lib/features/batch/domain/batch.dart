@@ -24,6 +24,8 @@ final class BatchResult {
   /// One entry per APK, for [BatchAction.installApk].
   final List<ApkInstall> installs;
 
+  bool get isFinished => status != BatchStatus.running;
+
   /// How much of the installing is done, from 0 to 1, or null for the other
   /// actions, which cannot be measured.
   double? get fraction => installs.isEmpty

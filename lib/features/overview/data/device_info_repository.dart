@@ -1,16 +1,20 @@
 import '../../../core/adb/adb_client.dart';
+import '../../../core/transfer.dart';
+import '../../files/data/file_repository.dart';
 import '../domain/device_info.dart';
 import 'info_parsers.dart';
 
 /// Reads a device's state and performs whole-device actions.
 final class DeviceInfoRepository {
   DeviceInfoRepository(this._adb, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? DateTime.now,
+      _files = FileRepository(_adb);
 
   /// `screenrecord` stops by itself after three minutes.
   static const Duration _recordTimeout = Duration(minutes: 4);
 
   final AdbClient _adb;
+  final FileRepository _files;
   final DateTime Function() _clock;
 
   Future<DeviceInfo> info(String serial) async {
@@ -69,8 +73,12 @@ final class DeviceInfoRepository {
   }
 
   /// Records until [stopRecording] is called or the device's time limit, then
-  /// saves the video into [directory].
-  Future<void> record(String serial, String directory) async {
+  /// saves the video into [directory], telling [onSaving] how far that is.
+  Future<void> record(
+    String serial,
+    String directory, {
+    required void Function(Transfer transfer) onSaving,
+  }) async {
     final name = 'recording-${_stamp()}.mp4';
     final remote = '/sdcard/$name';
     // The exit status after being interrupted varies between devices, so the
@@ -80,9 +88,16 @@ final class DeviceInfoRepository {
       timeout: _recordTimeout,
       announce: true,
     );
+    final saving = Transfer(name);
+    onSaving(saving);
     // Give the encoder a moment to finish writing the file.
     await Future<void>.delayed(const Duration(seconds: 1));
-    await _collect(serial, remote, '$directory/$name');
+    await _collect(
+      serial,
+      remote,
+      '$directory/$name',
+      onProgress: (stats) => onSaving(saving.withStats(stats)),
+    );
   }
 
   Future<void> stopRecording(String serial) =>
@@ -102,12 +117,13 @@ final class DeviceInfoRepository {
     return '${result.stdout}${result.stderr}'.trimRight();
   }
 
-  Future<void> _collect(String serial, String remote, String local) async {
-    await _adb.output(
-      ['-s', serial, 'pull', remote, local],
-      timeout: const Duration(minutes: 5),
-      announce: true,
-    );
+  Future<void> _collect(
+    String serial,
+    String remote,
+    String local, {
+    CopyListener? onProgress,
+  }) async {
+    await _files.pullTo(serial, remote, local, onProgress: onProgress);
     await _adb.shell(serial, 'rm -f ${shellQuote(remote)}');
   }
 

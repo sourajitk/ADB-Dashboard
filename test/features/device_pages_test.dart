@@ -232,6 +232,8 @@ void main() {
       );
       final batch = build(adb, MemoryCommandStore());
 
+      final fractions = <double?>[];
+      batch.addListener(() => fractions.add(batch.fraction));
       await batch.run(BatchAction.reboot, [_device('ok'), _device('bad')]);
 
       expect(
@@ -239,6 +241,9 @@ void main() {
         [BatchStatus.succeeded, BatchStatus.failed],
       );
       expect(batch.results.last.message, contains('device gone'));
+      // What cannot be measured counts by the devices that are done.
+      expect(fractions, [null, 0.5, 1, 1]);
+      expect(batch.finishedCount, 2);
       batch.dispose();
     });
 

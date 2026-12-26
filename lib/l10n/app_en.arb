@@ -105,6 +105,17 @@
   },
   "sideloadBody": "The device installs this update package, which can replace its system. Keep it plugged in until it finishes.",
   "sideloadSent": "Update package sent.",
+  "sideloading": "Installing {file} on {name}…",
+  "@sideloading": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fixOtherTitle": "Device is not ready",
   "fixOtherBody": "The device may be in bootloader mode. Restart it normally.",
   "addressLabel": "Address",
@@ -392,6 +403,25 @@
       }
     }
   },
+  "percentAndAmount": "{percent}% · {amount}",
+  "@percentAndAmount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutPercent": "About {percent}%",
+  "@aboutPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "transferStats": "{amount} · {speed}",
   "@transferStats": {
     "placeholders": {
@@ -462,6 +492,23 @@
   "scrcpyMissing": "Mirroring needs scrcpy. Install it, then try again.",
   "screenshotSaved": "Screenshot saved.",
   "recordingSaved": "Recording saved.",
+  "stopRecordingAt": "Stop recording · {time}",
+  "@stopRecordingAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "savingRecording": "Saving…",
+  "savingFile": "Saving {name}…",
+  "@savingFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "rebootBody": "Unsaved work in open apps is lost.",
   "batteryTitle": "Battery",
   "charging": "Charging",
@@ -533,9 +580,9 @@
       }
     }
   },
-  "apkWaiting": "Waiting",
-  "apkCopying": "Copying to the device…",
-  "apkCopyingStats": "Copying to the device · {stats}",
+  "apkWaiting": "Waiting for its turn",
+  "apkCopying": "Step 1 of 2: copying the APK to the device…",
+  "apkCopyingStats": "Step 1 of 2: copying the APK to the device · {stats}",
   "@apkCopyingStats": {
     "placeholders": {
       "stats": {
@@ -543,16 +590,65 @@
       }
     }
   },
-  "apkTakingLong": "Still installing. Check the device: it may be asking you to confirm.",
-  "apkConfirm": "Confirm the installation on the device.",
-  "apkInstalled": "Installed",
-  "installingOfMany": "Installing {index} of {count}",
+  "apkInstalling": "Step 2 of 2: Android is checking and installing the app. It does not say how far it is.",
+  "apkTakingLong": "Step 2 of 2: still installing. A large app can take a few minutes, but look at the device too: it may be asking you to confirm.",
+  "apkConfirm": "Waiting for you: unlock the device and confirm the installation on its screen.",
+  "apkInstalled": "Installed. The app is ready to open on the device.",
+  "apkInstalledNamed": "{name} is installed on the device.",
+  "@apkInstalledNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apkNotInstalled": "{name} was not installed",
+  "@apkNotInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apkFailureDetail": "{advice} ({reason})",
+  "@apkFailureDetail": {
+    "placeholders": {
+      "advice": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "apkDowngrade": "The device already has a newer version of this app. To go back to this one, uninstall the app first; that removes its data.",
+  "apkDifferentSignature": "The device has this app from a different source, signed with another key. Uninstall that one first; that removes its data.",
+  "apkNoSpace": "The device does not have enough free storage. Free some up, then try again.",
+  "apkNeedsNewerAndroid": "This app needs a newer version of Android than the device has.",
+  "apkMadeForOldAndroid": "This app was made for a version of Android that the device no longer accepts. Look for a newer version of the app.",
+  "apkWrongProcessor": "This APK is for a different kind of processor. Look for the one that matches the ABI on the Overview page.",
+  "apkIncompleteApp": "This APK is only one part of a split app and cannot be installed alone. Look for a single, complete APK.",
+  "apkNotAllowed": "The device did not allow the installation. Accept it on the screen. Some phones also need “Install via USB” turned on in Developer options.",
+  "apkCancelled": "The installation was cancelled on the device. Try again and confirm it there.",
+  "apkBlockedByCheck": "The device’s app check, such as Google Play Protect, blocked this app or did not finish.",
+  "apkDamagedFile": "This file is damaged or not a valid APK. Download it again.",
+  "apkUnsigned": "This APK is not signed properly, and Android only installs signed apps.",
+  "apkTestOnly": "This is a test build, which Android does not install this way. Use a release build of the app.",
+  "apkConflictsWithApp": "Another app on the device already provides something this app defines. Uninstall that app first.",
+  "apkMissingFeature": "This app needs hardware or software that the device does not have.",
+  "apkDisconnected": "The connection to the device was lost. Reconnect it, then try again.",
+  "apkNoAnswer": "The device did not finish in time. It may still be waiting for you to confirm on its screen.",
+  "apkRefused": "Android refused to install this app.",
+  "installingOfMany": "Installing {index} of {count} · {percent}%",
   "@installingOfMany": {
     "placeholders": {
       "index": {
         "type": "int"
       },
       "count": {
+        "type": "int"
+      },
+      "percent": {
         "type": "int"
       }
     }
@@ -572,6 +668,20 @@
         "type": "int"
       },
       "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "batchProgress": "{percent}% · {total, plural, =1{{finished} of 1 device done} other{{finished} of {total} devices done}}",
+  "@batchProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "finished": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }
@@ -807,10 +917,10 @@
   "toolUnsupported": "No download is offered for this computer.",
   "toolChecking": "Checking…",
   "toolDownloading": "Downloading…",
-  "toolDownloadingPercent": "Downloading… {percent}%",
-  "@toolDownloadingPercent": {
+  "toolDownloadingStats": "Downloading · {stats}",
+  "@toolDownloadingStats": {
     "placeholders": {
-      "percent": {
+      "stats": {
         "type": "String"
       }
     }

@@ -33,11 +33,13 @@ final class AdbOutput {
 /// host shell.
 abstract interface class AdbClient {
   /// Runs a command to completion. Set [announce] for user-initiated actions
-  /// so that they appear in the command log.
+  /// so that they appear in the command log. [onOutput] receives each piece
+  /// of stdout as it is printed, for commands that show their progress.
   Future<AdbOutput> run(
     List<String> arguments, {
     Duration timeout = const Duration(seconds: 30),
     bool announce = false,
+    void Function(String text)? onOutput,
   });
 
   /// Streams the output lines of a long-running command. Cancelling the

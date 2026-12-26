@@ -1,5 +1,9 @@
+import 'package:adb_dashboard/core/transfer.dart';
 import 'package:adb_dashboard/features/settings/presentation/app_settings.dart';
 import 'package:adb_dashboard/features/tools/domain/tool.dart';
+import 'package:adb_dashboard/features/tools/presentation/tools_controller.dart';
+import 'package:adb_dashboard/features/tools/presentation/widgets/tool_row.dart';
+import 'package:adb_dashboard/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,6 +69,39 @@ void main() {
     await _showInSettings(tester, 'Downloaded by this app.');
     expect(find.text('/data/tools/adb/37.0.4/run'), findsOneWidget);
     await closeApp(tester);
+  });
+
+  testWidgets('shows the share, size and speed of a download', (tester) async {
+    const megabyte = 1024 * 1024;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(
+          body: ToolRow(
+            tool: Tool.adb,
+            state: const ToolState(
+              phase: ToolPhase.downloading,
+              download: CopyStats(
+                copied: 6 * megabyte,
+                total: 12 * megabyte,
+                bytesPerSecond: 3.0 * megabyte,
+              ),
+            ),
+            onInstall: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      find.text('Downloading · 50% · 6.0 MB of 12 MB · 3.0 MB/s'),
+      findsOneWidget,
+    );
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, 0.5);
   });
 
   testWidgets('offers an update after checking', (tester) async {

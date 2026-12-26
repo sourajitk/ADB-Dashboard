@@ -80,6 +80,20 @@ final class FileRepository {
     });
   }
 
+  /// Copies one file that the shell may read, giving it the name in
+  /// [localPath].
+  Future<void> pullTo(
+    String serial,
+    String remote,
+    String localPath, {
+    CopyListener? onProgress,
+  }) => _copy(
+    ['-s', serial, 'pull', remote, localPath],
+    total: () => remoteSize(serial, remote),
+    copied: () => _localSize(localPath),
+    onProgress: onProgress,
+  );
+
   Future<void> push(
     String serial,
     String localPath,

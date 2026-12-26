@@ -1,6 +1,11 @@
 /// Bytes copied so far, and how fast.
 final class CopyStats {
-  const CopyStats({required this.copied, this.total, this.bytesPerSecond});
+  const CopyStats({
+    required this.copied,
+    this.total,
+    this.bytesPerSecond,
+    this.isEstimate = false,
+  });
 
   final int copied;
 
@@ -9,6 +14,10 @@ final class CopyStats {
 
   /// Null until there is something to compare with.
   final double? bytesPerSecond;
+
+  /// True when [total] is a guess, so that only the share and the speed are
+  /// worth showing.
+  final bool isEstimate;
 
   /// From 0 to 1, or null when [total] does not allow it.
   double? get fraction => switch (total) {

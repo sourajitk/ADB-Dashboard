@@ -8,6 +8,7 @@ import '../../../shared/page_layout.dart';
 import '../../devices/presentation/devices_controller.dart';
 import 'batch_controller.dart';
 import 'widgets/action_card.dart';
+import 'widgets/batch_progress.dart';
 import 'widgets/device_choice_card.dart';
 import 'widgets/results_card.dart';
 import 'widgets/saved_commands_card.dart';
@@ -71,7 +72,7 @@ class _BatchScreenState extends State<BatchScreen> {
       spacing: AppDimensions.pageGap,
       children: [
         PageHeader(title: context.l10n.navBatch),
-        if (_batch.isRunning) LinearProgressIndicator(value: _batch.fraction),
+        if (_batch.isRunning) BatchProgress(batch: _batch),
         Expanded(
           // Not a lazy list: the results must exist to be scrolled to.
           child: SingleChildScrollView(

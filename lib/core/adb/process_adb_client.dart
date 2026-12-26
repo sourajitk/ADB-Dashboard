@@ -28,12 +28,16 @@ final class ProcessAdbClient implements AdbClient {
     List<String> arguments, {
     Duration timeout = const Duration(seconds: 30),
     bool announce = false,
+    void Function(String text)? onOutput,
   }) async {
     if (announce) {
       onCommand?.call(describeCommand(arguments));
     }
     final process = await _start(arguments);
-    final stdout = process.stdout.transform(_decoder).join();
+    final stdout = process.stdout.transform(_decoder).map((text) {
+      onOutput?.call(text);
+      return text;
+    }).join();
     final stderr = process.stderr.transform(_decoder).join();
     try {
       final exitCode = await process.exitCode.timeout(timeout);
