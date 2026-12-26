@@ -7,22 +7,7 @@ Material 3.
 
 ## Screenshots
 
-Taken with made-up devices and apps. Click one to enlarge it, or see them all in
-[screenshots](screenshots/).
-
-| Devices | Overview |
-| --- | --- |
-| [![Devices](screenshots/devices.png)](screenshots/devices.png) | [![Overview](screenshots/overview.png)](screenshots/overview.png) |
-| **Apps** | **Files** |
-| [![Apps](screenshots/apps.png)](screenshots/apps.png) | [![Files](screenshots/files.png)](screenshots/files.png) |
-| **Logcat** | **Performance** |
-| [![Logcat](screenshots/logcat.png)](screenshots/logcat.png) | [![Performance](screenshots/performance.png)](screenshots/performance.png) |
-| **Batch install** | **Settings** |
-| [![Batch install](screenshots/batch.png)](screenshots/batch.png) | [![Settings](screenshots/settings.png)](screenshots/settings.png) |
-
-The dark theme:
-
-[![Overview in the dark theme](screenshots/overview-dark.png)](screenshots/overview-dark.png)
+See what each screen looks like in [screenshots](screenshots/README.md).
 
 ## Features
 
