@@ -8,6 +8,7 @@ import '../../../../shared/file_dialogs.dart';
 import '../../../../shared/l10n.dart';
 import '../../domain/device.dart';
 import '../devices_controller.dart';
+import 'device_label.dart';
 import 'serial_cell.dart';
 import 'status_chip.dart';
 
@@ -125,9 +126,7 @@ class _DeviceName extends StatelessWidget {
           child: SizedBox.square(
             dimension: AppDimensions.controlHeight,
             child: Icon(
-              device.link == DeviceLink.emulator
-                  ? Icons.computer
-                  : Icons.smartphone,
+              deviceIcon(device),
               color: theme.colorScheme.onPrimaryContainer,
             ),
           ),
@@ -136,7 +135,10 @@ class _DeviceName extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(device.name, style: theme.textTheme.titleSmall),
+            Text(
+              deviceLabel(context.l10n, device),
+              style: theme.textTheme.titleSmall,
+            ),
             if (version != null && api != null)
               Text(
                 context.l10n.androidVersion(version, api),

@@ -5,9 +5,12 @@ import 'dart:typed_data';
 import '../../../core/adb/adb_client.dart';
 import '../../../core/adb/attempt.dart';
 import '../../../core/safe_change_notifier.dart';
+import '../../../shared/file_name.dart';
+import '../data/apk_installer.dart';
 import '../data/app_catalog.dart';
 import '../data/app_repository.dart';
 import '../data/icon_repository.dart';
+import '../domain/apk_install.dart';
 import '../domain/app_filter.dart';
 import '../domain/app_info.dart';
 
@@ -18,11 +21,13 @@ final class AppsController extends SafeChangeNotifier {
     this.serial, {
     required this._catalog,
     required this._icons,
+    required this._installer,
   });
 
   final AppRepository _repository;
   final AppCatalog _catalog;
   final AppIconRepository _icons;
+  final ApkInstaller _installer;
   final String serial;
 
   AppListing _listing = const AppListing(apps: []);
@@ -34,6 +39,7 @@ final class AppsController extends SafeChangeNotifier {
   bool _showSystem = false;
   bool _isLoading = false;
   bool _isBusy = false;
+  ApkInstall? _install;
   int _loadRequest = 0;
   int _permissionsRequest = 0;
 
@@ -74,6 +80,9 @@ final class AppsController extends SafeChangeNotifier {
 
   /// True while an action such as an install is running.
   bool get isBusy => _isBusy;
+
+  /// The APK being installed, or null when none is.
+  ApkInstall? get installing => _install;
 
   Future<void> load() async {
     final request = ++_loadRequest;
@@ -194,7 +203,19 @@ final class AppsController extends SafeChangeNotifier {
       _act(() => _repository.openLink(serial, package, link));
 
   Future<AdbException?> install(String apkPath) async {
-    final error = await _act(() => _repository.install(serial, apkPath));
+    final name = fileName(apkPath);
+    _install = ApkInstall(name);
+    final error = await _act(
+      () => _installer.install(
+        serial,
+        apkPath,
+        onProgress: (phase, [stats]) {
+          _install = ApkInstall(name, phase: phase, stats: stats);
+          notifyListeners();
+        },
+      ),
+    );
+    _install = null;
     await load();
     return error;
   }

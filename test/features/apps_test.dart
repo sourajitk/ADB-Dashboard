@@ -102,9 +102,26 @@ void main() {
     final commands = await _openApps(tester);
     commands.clear();
 
-    await _tap(tester, find.byTooltip('Force stop').last);
+    await _tap(tester, find.byTooltip('Launch Zebra'));
 
+    expect(commands.first, contains('monkey -p com.a.zebra'));
+    await closeApp(tester);
+  });
+
+  testWidgets('stops and uninstalls from the panel', (tester) async {
+    final commands = await _openApps(tester);
+    await _tap(tester, find.text('Zebra'));
+    commands.clear();
+
+    await _tap(tester, find.text('Force stop'));
     expect(commands.first, endsWith('am force-stop com.a.zebra'));
+
+    await tester.tap(find.text('Uninstall'));
+    await tester.pumpAndSettle();
+    expect(commands, isNot(contains(contains('uninstall'))));
+    await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
+    await tester.pumpAndSettle();
+    expect(commands, contains(endsWith('uninstall com.a.zebra')));
     await closeApp(tester);
   });
 

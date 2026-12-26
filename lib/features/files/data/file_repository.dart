@@ -44,6 +44,8 @@ final class FileRepository {
   const FileRepository(this._adb, {this._localSize = localSize});
 
   static const Duration _transferTimeout = Duration(hours: 1);
+  static const Duration _deleteTimeout = Duration(minutes: 10);
+  static const int _deleteBatch = 50;
 
   final AdbClient _adb;
 
@@ -168,9 +170,21 @@ final class FileRepository {
     announce: true,
   );
 
-  Future<void> delete(String serial, String path) => _adb.shell(
-    serial,
-    '${runAsPrefix(path)}rm -rf ${shellQuote(path)}',
-    announce: true,
-  );
+  /// Deletes files and folders that are all in one folder.
+  Future<void> delete(String serial, List<String> paths) async {
+    // A command line has a limited length.
+    for (var at = 0; at < paths.length; at += _deleteBatch) {
+      final batch = paths.skip(at).take(_deleteBatch).map(shellQuote);
+      await _adb.output(
+        [
+          '-s',
+          serial,
+          'shell',
+          '${runAsPrefix(paths.first)}rm -rf ${batch.join(' ')}',
+        ],
+        timeout: _deleteTimeout,
+        announce: true,
+      );
+    }
+  }
 }

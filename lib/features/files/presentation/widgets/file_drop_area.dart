@@ -4,31 +4,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/dimensions.dart';
 import '../../../../shared/l10n.dart';
 
-/// Takes files dragged in from the computer, anywhere over [child]. The
-/// dashed hint is left out when there is no room, until something is dragged.
+/// Takes files dragged in from the computer, anywhere over [child], and says
+/// so while they are held over it.
 class FileDropArea extends StatefulWidget {
   const FileDropArea({
     super.key,
     required this.isEnabled,
     required this.onDrop,
     required this.child,
-    this.status,
   });
 
   final bool isEnabled;
   final ValueChanged<List<String>> onDrop;
   final Widget child;
 
-  /// Shown between the child and the hint.
-  final Widget? status;
-
   @override
   State<FileDropArea> createState() => _FileDropAreaState();
 }
 
 class _FileDropAreaState extends State<FileDropArea> {
-  static const double _roomForHint = 400;
-
   bool _isOver = false;
 
   void _hover({required bool isOver}) => setState(() => _isOver = isOver);
@@ -42,38 +36,41 @@ class _FileDropAreaState extends State<FileDropArea> {
       _hover(isOver: false);
       widget.onDrop([for (final file in details.files) file.path]);
     },
-    child: LayoutBuilder(
-      builder: (context, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Expanded(child: widget.child),
-          ?widget.status,
-          if (widget.isEnabled &&
-              (_isOver || constraints.maxHeight >= _roomForHint))
-            _DropHint(isOver: _isOver),
-        ],
-      ),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        if (_isOver && widget.isEnabled) const _DropHint(),
+      ],
     ),
   );
 }
 
 class _DropHint extends StatelessWidget {
-  const _DropHint({required this.isOver});
-
-  final bool isOver;
+  const _DropHint();
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return CustomPaint(
-      painter: _DashedBorder(isOver ? colors.primary : colors.outline),
+      foregroundPainter: _DashedBorder(colors.primary),
       child: Material(
-        color: isOver ? colors.primaryContainer : Colors.transparent,
+        color: colors.primaryContainer.withValues(alpha: 0.92),
         borderRadius: appRadius,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Text(context.l10n.dropHint, textAlign: TextAlign.center),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 12,
+          children: [
+            Icon(Icons.upload, size: 48, color: colors.onPrimaryContainer),
+            Text(
+              context.l10n.dropHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+          ],
         ),
       ),
     );

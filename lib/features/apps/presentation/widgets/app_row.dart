@@ -1,12 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/byte_size.dart';
-import '../../../../shared/file_dialogs.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/monospace.dart';
 import '../../domain/app_info.dart';
 import '../apps_controller.dart';
-import 'app_commands.dart';
 import 'app_icon.dart';
 
 /// Column sizes shared by the rows and the headings of the app table.
@@ -14,27 +12,25 @@ abstract final class AppColumns {
   static const double version = 96;
   static const double size = 80;
 
-  /// Four icon buttons.
-  static const double actions = 160;
+  /// One icon button.
+  static const double launch = 40;
   static const double inset = 16;
 
   /// Narrower tables put the version and size under the name.
   static const double wide = 600;
 }
 
-/// One app, with the actions that need no further input.
+/// One app, with a button to launch it. A click shows the rest in the panel.
 class AppRow extends StatelessWidget {
   const AppRow({
     super.key,
     required this.app,
     required this.apps,
-    required this.dialogs,
     required this.isWide,
   });
 
   final AppInfo app;
   final AppsController apps;
-  final FileDialogs dialogs;
   final bool isWide;
 
   @override
@@ -74,7 +70,13 @@ class AppRow extends StatelessWidget {
         _cell(AppColumns.version, version),
         _cell(AppColumns.size, size),
       ],
-      SizedBox(width: AppColumns.actions, child: _actions(context)),
+      IconButton(
+        tooltip: l10n.launchApp(app.name),
+        icon: const Icon(Icons.play_arrow),
+        onPressed: apps.isBusy
+            ? null
+            : () => report(context, apps.launch(app.packageName)),
+      ),
     ];
   }
 
@@ -101,31 +103,4 @@ class AppRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
     ),
   );
-
-  Widget _actions(BuildContext context) {
-    final l10n = context.l10n;
-    final package = app.packageName;
-    Widget action(String label, IconData icon, VoidCallback onPressed) =>
-        IconButton(
-          tooltip: label,
-          icon: Icon(icon),
-          onPressed: apps.isBusy ? null : onPressed,
-        );
-    return Row(
-      children: [
-        action(l10n.launch, Icons.play_arrow, () {
-          report(context, apps.launch(package)).ignore();
-        }),
-        action(l10n.forceStop, Icons.stop, () {
-          report(context, apps.forceStop(package)).ignore();
-        }),
-        action(l10n.saveApk, Icons.download, () {
-          saveApk(context, apps, package, dialogs).ignore();
-        }),
-        action(l10n.uninstall, Icons.delete_outline, () {
-          confirmUninstall(context, apps, package).ignore();
-        }),
-      ],
-    );
-  }
 }

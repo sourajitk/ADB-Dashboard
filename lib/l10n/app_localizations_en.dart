@@ -415,9 +415,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get columnSize => 'Size';
 
   @override
-  String get columnActions => 'Actions';
-
-  @override
   String get notAvailable => '—';
 
   @override
@@ -435,7 +432,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get denied => 'Denied';
 
   @override
-  String get launch => 'Launch';
+  String launchApp(String name) {
+    return 'Launch $name';
+  }
 
   @override
   String get forceStop => 'Force stop';
@@ -507,7 +506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortcutAppData => 'App data (debuggable)';
 
   @override
-  String get dropHint => 'Drop files here to push them to this folder';
+  String get dropHint => 'Drop to upload to this folder';
 
   @override
   String get copyPath => 'Copy path';
@@ -553,14 +552,154 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upload => 'Upload';
 
   @override
-  String download(String name) {
-    return 'Download $name';
+  String get back => 'Back';
+
+  @override
+  String get forward => 'Forward';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String renameTitle(String name) {
+    return 'Rename $name';
   }
 
   @override
-  String moreFor(String name) {
-    return 'More for $name';
+  String get newName => 'New name';
+
+  @override
+  String get nameTaken => 'That name is already used in this folder.';
+
+  @override
+  String get copyFiles => 'Copy';
+
+  @override
+  String get cutFiles => 'Cut';
+
+  @override
+  String get pasteHere => 'Paste here';
+
+  @override
+  String get downloadFiles => 'Download';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get detailPath => 'Path';
+
+  @override
+  String get detailCalculating => 'Calculating…';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String selectItem(String name) {
+    return 'Select $name';
   }
+
+  @override
+  String get clearSelection => 'Clear selection';
+
+  @override
+  String selectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String selectedWithSize(String selected, String size) {
+    return '$selected · $size';
+  }
+
+  @override
+  String clipboardCopy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items to copy',
+      one: '1 item to copy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clipboardMove(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items to move',
+      one: '1 item to move',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clipboardHint => 'Open the folder to put it in, then paste.';
+
+  @override
+  String deleteManyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count items?',
+      one: 'Delete 1 item?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String replaceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Replace $count items?',
+      one: 'Replace 1 item?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String replaceBody(String names) {
+    return 'Already in this folder: $names';
+  }
+
+  @override
+  String get replace => 'Replace';
+
+  @override
+  String get filterFolder => 'Filter names';
+
+  @override
+  String get noFileMatches => 'Nothing here matches the filter.';
+
+  @override
+  String get showHidden => 'Show hidden files';
+
+  @override
+  String get hideHidden => 'Hide hidden files';
+
+  @override
+  String get sortedAscending => 'Sorted ascending';
+
+  @override
+  String get sortedDescending => 'Sorted descending';
+
+  @override
+  String get emptyFolderHint => 'Drop files here to upload them.';
+
+  @override
+  String get unauthorizedDevice => 'Unauthorized device';
 
   @override
   String get emptyFolder => 'This folder is empty.';
@@ -607,7 +746,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteBody =>
-      'It is permanently removed from the device. Folders are deleted with everything inside.';
+      'This cannot be undone. Folders are deleted with everything inside.';
 
   @override
   String get searchLog => 'Filter by tag or message';
@@ -887,19 +1026,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apkWaiting => 'Waiting';
 
   @override
-  String get apkCopying => 'Copying to the phone…';
+  String get apkCopying => 'Copying to the device…';
 
   @override
   String apkCopyingStats(String stats) {
-    return 'Copying to the phone · $stats';
+    return 'Copying to the device · $stats';
   }
 
   @override
   String get apkTakingLong =>
-      'Still installing. Check the phone: it may be asking you to confirm.';
+      'Still installing. Check the device: it may be asking you to confirm.';
 
   @override
-  String get apkConfirm => 'Confirm the installation on the phone.';
+  String get apkConfirm => 'Confirm the installation on the device.';
 
   @override
   String get apkInstalled => 'Installed';

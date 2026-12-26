@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/dimensions.dart';
 import '../../../app/services.dart';
+import '../../../shared/adaptive_grid.dart';
 import '../../../shared/l10n.dart';
 import '../../../shared/page_layout.dart';
 import '../../controls/presentation/controls_section.dart';
@@ -18,12 +19,16 @@ class OverviewScreen extends StatefulWidget {
   const OverviewScreen({
     super.key,
     required this.serial,
+    required this.picker,
     required this.services,
     required this.devices,
     required this.onOpenLogcat,
   });
 
   final String serial;
+
+  /// Chooses the device.
+  final Widget picker;
   final AppServices services;
   final DevicesController devices;
   final VoidCallback onOpenLogcat;
@@ -42,7 +47,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
     _overview = OverviewController(
       widget.serial,
       device: services.deviceInfo,
-      apps: services.apps,
+      installer: services.installer,
       files: services.files,
       mirror: services.mirror,
     );
@@ -63,6 +68,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
       children: [
         PageHeader(
           title: context.l10n.navOverview,
+          picker: widget.picker,
           actions: overviewActions(
             context,
             overview: _overview,
@@ -95,8 +101,16 @@ class _OverviewScreenState extends State<OverviewScreen> {
         spacing: AppDimensions.pageGap,
         children: [
           InfoCards(info: _overview.info),
-          TransferCard(overview: _overview, dialogs: widget.services.dialogs),
-          QuickShell(overview: _overview),
+          AdaptiveGrid(
+            minItemWidth: 360,
+            children: [
+              TransferCard(
+                overview: _overview,
+                dialogs: widget.services.dialogs,
+              ),
+              QuickShell(overview: _overview),
+            ],
+          ),
           ControlsSection(
             serial: widget.serial,
             services: widget.services,

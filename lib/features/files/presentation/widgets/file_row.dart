@@ -1,90 +1,135 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/dimensions.dart';
 import '../../../../shared/byte_size.dart';
 import '../../../../shared/file_dialogs.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/monospace.dart';
 import '../../domain/remote_entry.dart';
+import '../file_listing.dart';
 import '../files_controller.dart';
-import 'file_commands.dart';
 import 'file_format.dart';
+import 'file_menu.dart';
 
 /// Column sizes shared by the rows and the headings of the file table.
 abstract final class FileColumns {
+  static const double tick = 40;
+  static const double permissions = 104;
   static const double size = 88;
-  static const double modified = 144;
+  static const double modified = 152;
 
-  /// Two icon buttons.
-  static const double actions = 88;
-  static const double inset = 16;
+  /// One icon button.
+  static const double menu = 40;
+  static const double inset = 12;
+
+  /// Narrower tables leave out the permissions.
+  static const double wide = 720;
 }
 
-/// One file or folder. Folders open on a click.
+/// One file or folder. A click opens a folder and ticks a file; with Shift,
+/// Ctrl or Command held it ticks either. A right click opens the menu.
 class FileRow extends StatelessWidget {
   const FileRow({
     super.key,
     required this.entry,
     required this.files,
+    required this.listing,
     required this.dialogs,
+    required this.isWide,
   });
 
   final RemoteEntry entry;
   final FilesController files;
+  final FileListing listing;
   final FileDialogs dialogs;
+  final bool isWide;
+
+  void _click() {
+    final keys = HardwareKeyboard.instance;
+    final canTick = !entry.isApp;
+    if (canTick && keys.isShiftPressed) {
+      listing.selectTo(entry);
+    } else if (canTick && (keys.isControlPressed || keys.isMetaPressed)) {
+      listing.toggle(entry);
+    } else if (entry.isBrowsable) {
+      files.open(joinRemote(files.path, entry.name)).ignore();
+    } else {
+      listing.toggle(entry);
+    }
+  }
+
+  /// The menu of a ticked row acts on everything ticked.
+  List<Widget> _menu(BuildContext context) => fileMenu(
+    context,
+    files: files,
+    dialogs: dialogs,
+    entries: listing.isSelected(entry) ? listing.selection : [entry],
+  );
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return InkWell(
-      onTap: entry.isBrowsable
-          ? () => files.open(joinRemote(files.path, entry.name))
-          : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: FileColumns.inset,
-          vertical: 12,
-        ),
-        child: Row(
-          children: [
-            _FileIcon(iconFor(entry)),
-            const SizedBox(width: 12),
-            Expanded(child: _name(context)),
-            _cell(
-              FileColumns.size,
-              entry.isDirectory
-                  ? l10n.notAvailable
-                  : formatBytes(l10n, entry.size),
+    final isSelected = listing.isSelected(entry);
+    final colors = Theme.of(context).colorScheme;
+    return MenuAnchor(
+      menuChildren: entry.isApp ? const [] : _menu(context),
+      builder: (context, menu, _) => Material(
+        color: isSelected ? colors.secondaryContainer : Colors.transparent,
+        child: InkWell(
+          onTap: _click,
+          onSecondaryTapDown: entry.isApp
+              ? null
+              : (details) => menu.open(position: details.localPosition),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: FileColumns.inset,
+              vertical: 4,
             ),
-            _cell(FileColumns.modified, _modified(context)),
-            SizedBox(width: FileColumns.actions, child: _actions(context)),
-          ],
+            child: Row(children: _cells(context, isSelected: isSelected)),
+          ),
         ),
       ),
     );
   }
 
-  String _modified(BuildContext context) => entry.modified.isEmpty
-      ? context.l10n.notAvailable
-      : formatModified(
-          entry.modified,
-          Localizations.localeOf(context).toString(),
-          now: DateTime.now(),
-        );
-
-  Widget _name(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        entry.name,
-        style: Theme.of(context).textTheme.titleSmall,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+  List<Widget> _cells(BuildContext context, {required bool isSelected}) {
+    final l10n = context.l10n;
+    return [
+      // Rows of apps have nothing to tick but keep the same height.
+      SizedBox.square(
+        dimension: FileColumns.tick,
+        child: entry.isApp
+            ? null
+            : Checkbox(
+                value: isSelected,
+                semanticLabel: l10n.selectItem(entry.name),
+                onChanged: (_) => HardwareKeyboard.instance.isShiftPressed
+                    ? listing.selectTo(entry)
+                    : listing.toggle(entry),
+              ),
       ),
-      if (entry.permissions.isNotEmpty)
-        Text(entry.permissions, style: monospace),
-    ],
-  );
+      const SizedBox(width: 4),
+      _FileIcon(entry),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(
+          entry.name,
+          style: Theme.of(context).textTheme.titleSmall,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+      if (isWide) _cell(FileColumns.permissions, entry.permissions),
+      _cell(
+        FileColumns.size,
+        entry.isDirectory ? l10n.notAvailable : formatBytes(l10n, entry.size),
+      ),
+      _cell(FileColumns.modified, describeModified(context, entry)),
+      SizedBox(
+        width: FileColumns.menu,
+        child: entry.isApp ? null : _MenuButton(entry: entry, menu: _menu),
+      ),
+    ];
+  }
 
   Widget _cell(double width, String text) => SizedBox(
     width: width,
@@ -95,76 +140,53 @@ class FileRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
     ),
   );
-
-  /// An app's private folder is opened, not downloaded or deleted.
-  Widget? _actions(BuildContext context) {
-    if (entry.isApp) {
-      return null;
-    }
-    final l10n = context.l10n;
-    return Row(
-      children: [
-        IconButton(
-          tooltip: l10n.download(entry.name),
-          icon: const Icon(Icons.download),
-          onPressed: files.transfer == null
-              ? () => downloadEntry(context, files, entry, dialogs)
-              : null,
-        ),
-        _Menu(entry: entry, files: files),
-      ],
-    );
-  }
 }
 
-class _Menu extends StatelessWidget {
-  const _Menu({required this.entry, required this.files});
+/// Opens the same menu as a right click, below the button.
+class _MenuButton extends StatelessWidget {
+  const _MenuButton({required this.entry, required this.menu});
 
   final RemoteEntry entry;
-  final FilesController files;
+  final List<Widget> Function(BuildContext context) menu;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return MenuAnchor(
-      menuChildren: [
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.copy),
-          onPressed: () =>
-              copyPath(context, joinRemote(files.path, entry.name)),
-          child: Text(l10n.copyPath),
-        ),
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.delete_outline),
-          onPressed: () => confirmDelete(context, files, entry),
-          child: Text(l10n.remove),
-        ),
-      ],
-      builder: (context, menu, _) => IconButton(
-        tooltip: l10n.moreActions(entry.name),
-        icon: const Icon(Icons.more_vert),
-        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MenuAnchor(
+    menuChildren: menu(context),
+    builder: (context, controller, _) => IconButton(
+      tooltip: context.l10n.moreActions(entry.name),
+      icon: const Icon(Icons.more_vert),
+      onPressed: () =>
+          controller.isOpen ? controller.close() : controller.open(),
+    ),
+  );
 }
 
 class _FileIcon extends StatelessWidget {
-  const _FileIcon(this.icon);
+  const _FileIcon(this.entry);
 
-  final IconData icon;
+  static const double _size = 32;
+
+  final RemoteEntry entry;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    // Folders stand out, as they are the ones that open.
+    final isFolder = entry.isBrowsable;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.primaryContainer,
+        color: isFolder
+            ? colors.primaryContainer
+            : colors.surfaceContainerHighest,
         shape: BoxShape.circle,
       ),
       child: SizedBox.square(
-        dimension: AppDimensions.controlHeight,
-        child: Icon(icon, color: colors.onPrimaryContainer),
+        dimension: _size,
+        child: Icon(
+          iconFor(entry),
+          size: 18,
+          color: isFolder ? colors.onPrimaryContainer : colors.onSurfaceVariant,
+        ),
       ),
     );
   }

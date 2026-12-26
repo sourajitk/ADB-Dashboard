@@ -2,14 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/dimensions.dart';
 import '../../../app/services.dart';
-import '../../../shared/dialogs.dart';
 import '../../../shared/l10n.dart';
 import '../../../shared/page_layout.dart';
 import '../../../shared/transfer_status.dart';
-import '../domain/remote_entry.dart';
+import 'file_listing.dart';
 import 'files_controller.dart';
+import 'widgets/file_clipboard_bar.dart';
+import 'widgets/file_commands.dart';
 import 'widgets/file_drop_area.dart';
 import 'widgets/file_path_bar.dart';
+import 'widgets/file_shortcut_keys.dart';
 import 'widgets/file_shortcuts.dart';
 import 'widgets/file_table.dart';
 
@@ -18,11 +20,13 @@ class FilesScreen extends StatefulWidget {
     super.key,
     required this.serial,
     required this.services,
+    required this.picker,
     required this.switcher,
   });
 
   final String serial;
   final AppServices services;
+  final Widget picker;
   final Widget switcher;
 
   @override
@@ -31,6 +35,7 @@ class FilesScreen extends StatefulWidget {
 
 class _FilesScreenState extends State<FilesScreen> {
   late final FilesController _files;
+  late final FileListing _listing;
 
   @override
   void initState() {
@@ -38,14 +43,17 @@ class _FilesScreenState extends State<FilesScreen> {
     _files = FilesController(
       widget.services.files,
       widget.serial,
+      arranger: widget.services.arranger,
       debuggableApps: () =>
           widget.services.catalog.debuggablePackages(widget.serial),
     );
-    _files.open(FilesController.home).ignore();
+    _listing = FileListing(_files);
+    _files.reload().ignore();
   }
 
   @override
   void dispose() {
+    _listing.dispose();
     _files.dispose();
     super.dispose();
   }
@@ -53,43 +61,18 @@ class _FilesScreenState extends State<FilesScreen> {
   Future<void> _upload() async {
     final paths = await widget.services.dialogs.pickFiles();
     if (mounted) {
-      await _send(paths);
-    }
-  }
-
-  Future<void> _send(List<String> paths) async {
-    if (paths.isNotEmpty) {
-      await report(
-        context,
-        _files.push(paths),
-        success: context.l10n.actionDone,
-      );
-    }
-  }
-
-  Future<void> _newFolder() async {
-    final l10n = context.l10n;
-    final name = await promptText(
-      context,
-      title: l10n.newFolder,
-      label: l10n.folderName,
-      action: l10n.create,
-      validate: (value) => isValidRemoteName(value) ? null : l10n.nameInvalid,
-    );
-    if (name != null && mounted) {
-      await report(context, _files.createFolder(name));
+      await uploadFiles(context, _files, paths);
     }
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _files,
+    listenable: Listenable.merge([_files, _listing]),
     builder: (context, _) => Column(
       spacing: AppDimensions.pageGap,
       children: [
         _buildHeader(context),
-        FilePathBar(files: _files),
-        if (_files.isLoading) const LinearProgressIndicator(),
+        FilePathBar(files: _files, listing: _listing),
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,28 +83,30 @@ class _FilesScreenState extends State<FilesScreen> {
             ],
           ),
         ),
+        ?_buildStatus(),
       ],
     ),
   );
 
   Widget _buildHeader(BuildContext context) {
     final l10n = context.l10n;
-    final canAdd = !_files.isAppList;
+    final canAdd = !_files.isAppList && !_files.isBusy;
     final isKnown = !_files.isLoading && _files.error == null;
     return PageHeader(
+      picker: widget.picker,
       switcher: widget.switcher,
-      subtitle: isKnown ? l10n.itemCount(_files.entries.length) : '',
+      subtitle: isKnown ? l10n.itemCount(_listing.visible.length) : '',
       actions: [
         HeaderButton(
           child: OutlinedButton.icon(
-            onPressed: canAdd ? _newFolder : null,
+            onPressed: canAdd ? () => createFolder(context, _files) : null,
             icon: const Icon(Icons.create_new_folder_outlined),
             label: Text(l10n.newFolder),
           ),
         ),
         HeaderButton(
           child: FilledButton.icon(
-            onPressed: canAdd && _files.transfer == null ? _upload : null,
+            onPressed: canAdd ? _upload : null,
             icon: const Icon(Icons.upload),
             label: Text(l10n.upload),
           ),
@@ -132,29 +117,53 @@ class _FilesScreenState extends State<FilesScreen> {
 
   Widget _buildFolder() {
     final l10n = context.l10n;
-    final transfer = _files.transfer;
-    return FileDropArea(
-      isEnabled: !_files.isAppList && transfer == null,
-      onDrop: (paths) => _send(paths).ignore(),
-      status: transfer == null
-          ? null
-          : Card.filled(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: TransferStatus(transfer: transfer),
+    final content = switch (_files.error) {
+      final error? => StateMessage(
+        icon: Icons.error_outline,
+        title: describeError(l10n, error),
+        action: FilledButton(onPressed: _files.reload, child: Text(l10n.retry)),
+      ),
+      null => FileTable(
+        files: _files,
+        listing: _listing,
+        dialogs: widget.services.dialogs,
+      ),
+    };
+    return FileShortcutKeys(
+      files: _files,
+      listing: _listing,
+      child: FileDropArea(
+        isEnabled: !_files.isAppList && !_files.isBusy,
+        onDrop: (paths) => uploadFiles(context, _files, paths).ignore(),
+        // Over the content, so that it does not jump while loading.
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            content,
+            if (_files.isLoading || (_files.isBusy && _files.transfer == null))
+              const Align(
+                alignment: Alignment.topCenter,
+                child: LinearProgressIndicator(),
               ),
-            ),
-      child: switch (_files.error) {
-        final error? => StateMessage(
-          icon: Icons.error_outline,
-          title: describeError(l10n, error),
-          action: FilledButton(
-            onPressed: _files.reload,
-            child: Text(l10n.retry),
-          ),
+          ],
         ),
-        null => FileTable(files: _files, dialogs: widget.services.dialogs),
-      },
+      ),
     );
+  }
+
+  /// The copy that is running, or else what waits to be pasted.
+  Widget? _buildStatus() {
+    if (_files.transfer case final transfer?) {
+      return Card.filled(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: TransferStatus(transfer: transfer),
+        ),
+      );
+    }
+    return switch (_files.clipboard) {
+      final clipboard? => FileClipboardBar(files: _files, clipboard: clipboard),
+      null => null,
+    };
   }
 }

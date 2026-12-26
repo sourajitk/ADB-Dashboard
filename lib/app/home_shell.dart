@@ -127,7 +127,7 @@ class _HomeShellState extends State<HomeShell> {
       return const SizedBox.shrink();
     }
     final services = widget.services;
-    Widget forDevice(Widget Function(String serial) builder) =>
+    Widget forDevice(Widget Function(String serial, Widget picker) builder) =>
         DeviceGate(controller: _devices, builder: builder);
     return switch (_page) {
       AppPage.devices => DevicesScreen(
@@ -137,24 +137,27 @@ class _HomeShellState extends State<HomeShell> {
         onOpen: _openDevice,
       ),
       AppPage.overview => forDevice(
-        (serial) => OverviewScreen(
+        (serial, picker) => OverviewScreen(
           serial: serial,
+          picker: picker,
           services: services,
           devices: _devices,
           onOpenLogcat: _openLogcat,
         ),
       ),
       AppPage.appsAndFiles => forDevice(
-        (serial) => AppsAndFilesPage(
+        (serial, picker) => AppsAndFilesPage(
           serial: serial,
+          picker: picker,
           services: services,
           section: _library,
           onSection: (section) => setState(() => _library = section),
         ),
       ),
       AppPage.monitor => forDevice(
-        (serial) => MonitorPage(
+        (serial, picker) => MonitorPage(
           serial: serial,
+          picker: picker,
           services: services,
           section: _monitor,
           onSection: (section) => setState(() => _monitor = section),

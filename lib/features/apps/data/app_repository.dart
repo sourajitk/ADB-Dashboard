@@ -50,12 +50,6 @@ final class AppRepository {
     announce: true,
   );
 
-  Future<void> install(String serial, String apkPath) => _adb.output(
-    ['-s', serial, 'install', '-r', apkPath],
-    timeout: _transferTimeout,
-    announce: true,
-  );
-
   /// Copies every APK of the package (split apps have several) into
   /// [directory].
   Future<void> saveApks(String serial, String name, String directory) async {

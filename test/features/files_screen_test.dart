@@ -1,8 +1,11 @@
 import 'package:adb_dashboard/core/adb/adb_client.dart';
+import 'package:adb_dashboard/features/files/data/file_arranger.dart';
 import 'package:adb_dashboard/features/files/data/file_repository.dart';
 import 'package:adb_dashboard/features/files/domain/locations.dart';
 import 'package:adb_dashboard/features/files/presentation/files_controller.dart';
 import 'package:adb_dashboard/features/files/presentation/widgets/file_format.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +90,7 @@ void main() {
     final repository = FileRepository(adb);
 
     await repository.list('s1', '/data/data/com.a/files');
-    await repository.delete('s1', '/data/data/com.a/files/x');
+    await repository.delete('s1', ['/data/data/com.a/files/x']);
     await repository.list('s1', '/sdcard');
 
     expect(adb.commands, [
@@ -139,6 +142,7 @@ void main() {
     final files = FilesController(
       FileRepository(adb),
       's1',
+      arranger: FileArranger(adb, FileRepository(adb)),
       debuggableApps: () async => ['com.a'],
     );
 
@@ -157,7 +161,6 @@ void main() {
     final commands = await _openFiles(tester);
     expect(find.text('2 items'), findsOneWidget);
     expect(find.text('14 KB'), findsOneWidget);
-    expect(find.text('Drop files here to push them to this folder'), findsOne);
 
     await _tap(tester, find.widgetWithText(ListTile, 'Pictures'));
     expect(commands.last, contains("ls -lA '/sdcard/Pictures/'"));
@@ -196,6 +199,111 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(commands, contains(endsWith("rm -rf '/sdcard/report.txt'")));
+    await closeApp(tester);
+  });
+
+  testWidgets('deletes what is ticked after asking', (tester) async {
+    final commands = await _openFiles(tester);
+
+    await _tap(tester, find.byType(Checkbox).at(1));
+    // A click on a file ticks it, too.
+    await _tap(tester, find.text('report.txt'));
+    expect(find.text('2 selected'), findsOneWidget);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete 2 items?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+
+    expect(
+      commands,
+      contains(endsWith("rm -rf '/sdcard/Camera' '/sdcard/report.txt'")),
+    );
+    await closeApp(tester);
+  });
+
+  testWidgets('renames from the right-click menu', (tester) async {
+    final commands = await _openFiles(tester);
+
+    await tester.tap(find.text('report.txt'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rename'));
+    await tester.pumpAndSettle();
+    final field = find.byType(TextFormField);
+    final text = tester.widget<TextFormField>(field).controller!;
+    expect(text.selection.textInside(text.text), 'report');
+
+    await tester.enterText(field, 'camera');
+    await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('That name is already used in this folder.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(field, 'notes.txt');
+    await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
+    await tester.pumpAndSettle();
+    expect(
+      commands,
+      contains(endsWith("mv '/sdcard/report.txt' '/sdcard/notes.txt'")),
+    );
+    await closeApp(tester);
+  });
+
+  testWidgets('works with the keyboard', (tester) async {
+    final commands = await _openFiles(tester);
+    Future<void> control(LogicalKeyboardKey key) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(key);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+    }
+
+    await control(LogicalKeyboardKey.keyA);
+    expect(find.text('2 selected'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(find.text('2 selected'), findsNothing);
+
+    await _tap(tester, find.text('report.txt'));
+    await control(LogicalKeyboardKey.keyC);
+    await control(LogicalKeyboardKey.keyV);
+    await tester.pumpAndSettle();
+    expect(
+      commands,
+      contains(endsWith("cp -R '/sdcard/report.txt' '/sdcard/report (1).txt'")),
+    );
+
+    // Typing in the filter is left alone.
+    await tester.tap(find.byType(TextField).last);
+    await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    await closeApp(tester);
+  });
+
+  testWidgets('asks before an upload replaces a file', (tester) async {
+    final commands = <String>[];
+    await pumpApp(
+      tester,
+      dialogs: FakeDialogs(pickedFiles: ['/x/Report.txt', '/x/new.txt']),
+      respond: (command) {
+        commands.add(command);
+        return _device(command);
+      },
+    );
+    await openPage(tester, 'Apps & files', section: 'Files');
+
+    await tester.tap(find.text('Upload'));
+    await tester.pumpAndSettle();
+    expect(find.text('Replace 1 item?'), findsOneWidget);
+    expect(find.text('Already in this folder: Report.txt'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(commands.where((c) => c.contains(' push /x/')), isEmpty);
     await closeApp(tester);
   });
 }

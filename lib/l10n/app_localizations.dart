@@ -826,12 +826,6 @@ abstract class AppLocalizations {
   /// **'Size'**
   String get columnSize;
 
-  /// No description provided for @columnActions.
-  ///
-  /// In en, this message translates to:
-  /// **'Actions'**
-  String get columnActions;
-
   /// No description provided for @notAvailable.
   ///
   /// In en, this message translates to:
@@ -862,11 +856,11 @@ abstract class AppLocalizations {
   /// **'Denied'**
   String get denied;
 
-  /// No description provided for @launch.
+  /// No description provided for @launchApp.
   ///
   /// In en, this message translates to:
-  /// **'Launch'**
-  String get launch;
+  /// **'Launch {name}'**
+  String launchApp(String name);
 
   /// No description provided for @forceStop.
   ///
@@ -997,7 +991,7 @@ abstract class AppLocalizations {
   /// No description provided for @dropHint.
   ///
   /// In en, this message translates to:
-  /// **'Drop files here to push them to this folder'**
+  /// **'Drop to upload to this folder'**
   String get dropHint;
 
   /// No description provided for @copyPath.
@@ -1066,17 +1060,209 @@ abstract class AppLocalizations {
   /// **'Upload'**
   String get upload;
 
-  /// No description provided for @download.
+  /// No description provided for @back.
   ///
   /// In en, this message translates to:
-  /// **'Download {name}'**
-  String download(String name);
+  /// **'Back'**
+  String get back;
 
-  /// No description provided for @moreFor.
+  /// No description provided for @forward.
   ///
   /// In en, this message translates to:
-  /// **'More for {name}'**
-  String moreFor(String name);
+  /// **'Forward'**
+  String get forward;
+
+  /// No description provided for @open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get open;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @renameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String renameTitle(String name);
+
+  /// No description provided for @newName.
+  ///
+  /// In en, this message translates to:
+  /// **'New name'**
+  String get newName;
+
+  /// No description provided for @nameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That name is already used in this folder.'**
+  String get nameTaken;
+
+  /// No description provided for @copyFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copyFiles;
+
+  /// No description provided for @cutFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get cutFiles;
+
+  /// No description provided for @pasteHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste here'**
+  String get pasteHere;
+
+  /// No description provided for @downloadFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadFiles;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @detailPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Path'**
+  String get detailPath;
+
+  /// No description provided for @detailCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating…'**
+  String get detailCalculating;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @selectItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {name}'**
+  String selectItem(String name);
+
+  /// No description provided for @clearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get clearSelection;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 selected} other{{count} selected}}'**
+  String selectedCount(int count);
+
+  /// No description provided for @selectedWithSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{selected} · {size}'**
+  String selectedWithSize(String selected, String size);
+
+  /// No description provided for @clipboardCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item to copy} other{{count} items to copy}}'**
+  String clipboardCopy(int count);
+
+  /// No description provided for @clipboardMove.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item to move} other{{count} items to move}}'**
+  String clipboardMove(int count);
+
+  /// No description provided for @clipboardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the folder to put it in, then paste.'**
+  String get clipboardHint;
+
+  /// No description provided for @deleteManyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 item?} other{Delete {count} items?}}'**
+  String deleteManyTitle(int count);
+
+  /// No description provided for @replaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Replace 1 item?} other{Replace {count} items?}}'**
+  String replaceTitle(int count);
+
+  /// No description provided for @replaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this folder: {names}'**
+  String replaceBody(String names);
+
+  /// No description provided for @replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replace;
+
+  /// No description provided for @filterFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter names'**
+  String get filterFolder;
+
+  /// No description provided for @noFileMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here matches the filter.'**
+  String get noFileMatches;
+
+  /// No description provided for @showHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Show hidden files'**
+  String get showHidden;
+
+  /// No description provided for @hideHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide hidden files'**
+  String get hideHidden;
+
+  /// No description provided for @sortedAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted ascending'**
+  String get sortedAscending;
+
+  /// No description provided for @sortedDescending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted descending'**
+  String get sortedDescending;
+
+  /// No description provided for @emptyFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files here to upload them.'**
+  String get emptyFolderHint;
+
+  /// No description provided for @unauthorizedDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unauthorized device'**
+  String get unauthorizedDevice;
 
   /// No description provided for @emptyFolder.
   ///
@@ -1135,7 +1321,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteBody.
   ///
   /// In en, this message translates to:
-  /// **'It is permanently removed from the device. Folders are deleted with everything inside.'**
+  /// **'This cannot be undone. Folders are deleted with everything inside.'**
   String get deleteBody;
 
   /// No description provided for @searchLog.
@@ -1687,25 +1873,25 @@ abstract class AppLocalizations {
   /// No description provided for @apkCopying.
   ///
   /// In en, this message translates to:
-  /// **'Copying to the phone…'**
+  /// **'Copying to the device…'**
   String get apkCopying;
 
   /// No description provided for @apkCopyingStats.
   ///
   /// In en, this message translates to:
-  /// **'Copying to the phone · {stats}'**
+  /// **'Copying to the device · {stats}'**
   String apkCopyingStats(String stats);
 
   /// No description provided for @apkTakingLong.
   ///
   /// In en, this message translates to:
-  /// **'Still installing. Check the phone: it may be asking you to confirm.'**
+  /// **'Still installing. Check the device: it may be asking you to confirm.'**
   String get apkTakingLong;
 
   /// No description provided for @apkConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Confirm the installation on the phone.'**
+  /// **'Confirm the installation on the device.'**
   String get apkConfirm;
 
   /// No description provided for @apkInstalled.

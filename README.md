@@ -26,10 +26,12 @@ See what each screen looks like in [screenshots](screenshots/README.md).
     filter by user, system, debuggable or running; install, launch, force
     stop, restart, clear data, uninstall, save APKs, toggle runtime
     permissions, test deep links.
-  - **Files:** shortcuts to the usual folders and to the private data of
-    debuggable apps; browse by the path, upload by button or drag and drop,
-    download, create folders, delete. Copies show how far they are and how
-    fast.
+  - **Files:** a file manager for shared storage and the private data of
+    debuggable apps. Tick files, or use Shift, Ctrl or Command and a click,
+    to download, copy, move or delete several at once; rename, sort, filter,
+    go back and forward, hide hidden files, see details and folder sizes.
+    Upload by button or drag and drop. Copies show how far they are and how
+    fast. See [File manager](#file-manager).
 - **Monitor**
   - **Logcat:** live log with level and text filters, pause and clear.
   - **Performance:** CPU, plus memory and frame rate of the app on screen, over
@@ -111,6 +113,25 @@ tool/release/publish.sh 1.0.5    # tags it and uploads the files to GitHub
 - `tool/release/publish.sh login` signs in to GitHub, once.
 
 The Release workflow on GitHub builds the same files when started by hand.
+
+## File manager
+
+Click a folder to open it and a file to tick it. A right click, or the menu at
+the end of a row, has the rest; on a ticked row it acts on everything ticked.
+These keys work after a click in the list:
+
+| Action | macOS | Windows, Linux |
+| --- | --- | --- |
+| Select all, clear | Cmd+A, Esc | Ctrl+A, Esc |
+| Copy, cut, paste | Cmd+C, Cmd+X, Cmd+V | Ctrl+C, Ctrl+X, Ctrl+V |
+| Rename | F2 | F2 |
+| Delete | Cmd+Backspace | Delete |
+| Up one folder | Cmd+Up | Alt+Up |
+| Refresh | F5 | F5 |
+
+Pasting never replaces anything: a name that is taken becomes `name (1)`.
+Uploading asks before it replaces something. Deleting asks first and cannot be
+undone, as Android has no trash for this.
 
 ## App updates
 

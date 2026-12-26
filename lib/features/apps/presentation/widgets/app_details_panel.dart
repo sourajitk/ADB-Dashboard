@@ -1,18 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/file_dialogs.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/monospace.dart';
 import '../../domain/app_info.dart';
 import '../apps_controller.dart';
 import 'app_commands.dart';
+import 'app_icon.dart';
 import 'deep_link_field.dart';
 import 'permission_list.dart';
 
-/// Data, permissions and deep-link testing for the selected app.
+/// Actions, permissions and deep-link testing for the selected app.
 class AppDetailsPanel extends StatelessWidget {
-  const AppDetailsPanel({super.key, required this.apps});
+  const AppDetailsPanel({super.key, required this.apps, required this.dialogs});
 
   final AppsController apps;
+  final FileDialogs dialogs;
 
   @override
   Widget build(BuildContext context) {
@@ -45,12 +48,18 @@ class AppDetailsPanel extends StatelessWidget {
       color: theme.colorScheme.primary,
     );
     return [
-      Text(app.name, style: theme.textTheme.titleLarge),
+      Row(
+        spacing: 12,
+        children: [
+          AppIcon(apps.icon(package)),
+          Expanded(child: Text(app.name, style: theme.textTheme.titleLarge)),
+        ],
+      ),
       SelectableText(
         app.isDebuggable ? l10n.debuggablePackage(package) : package,
         style: monospace,
       ),
-      _DataButtons(apps: apps, package: package),
+      _ActionButtons(apps: apps, package: package, dialogs: dialogs),
       Text(l10n.permissions, style: heading),
       PermissionList(
         permissions: apps.permissions,
@@ -70,35 +79,60 @@ class AppDetailsPanel extends StatelessWidget {
   }
 }
 
-class _DataButtons extends StatelessWidget {
-  const _DataButtons({required this.apps, required this.package});
+class _ActionButtons extends StatelessWidget {
+  const _ActionButtons({
+    required this.apps,
+    required this.package,
+    required this.dialogs,
+  });
 
   final AppsController apps;
   final String package;
+  final FileDialogs dialogs;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isBusy = apps.isBusy;
-    return Row(
+    VoidCallback? whenIdle(VoidCallback action) => apps.isBusy ? null : action;
+    Widget pair(Widget first, Widget second) => Row(
       spacing: 8,
       children: [
-        Expanded(
-          child: OutlinedButton(
-            onPressed: isBusy
-                ? null
-                : () => confirmClearData(context, apps, package),
+        Expanded(child: first),
+        Expanded(child: second),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        pair(
+          FilledButton.tonal(
+            onPressed: whenIdle(() => report(context, apps.restart(package))),
+            child: Text(l10n.restart),
+          ),
+          FilledButton.tonal(
+            onPressed: whenIdle(() => report(context, apps.forceStop(package))),
+            child: Text(l10n.forceStop),
+          ),
+        ),
+        pair(
+          OutlinedButton(
+            onPressed: whenIdle(() => saveApk(context, apps, package, dialogs)),
+            child: Text(l10n.saveApk),
+          ),
+          OutlinedButton(
+            onPressed: whenIdle(() => confirmClearData(context, apps, package)),
             child: Text(l10n.clearData),
           ),
         ),
-        Expanded(
-          child: FilledButton.tonalIcon(
-            onPressed: isBusy
-                ? null
-                : () => report(context, apps.restart(package)),
-            icon: const Icon(Icons.restart_alt),
-            label: Text(l10n.restart),
+        // Last and in the color of danger, apart from the harmless ones.
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
           ),
+          onPressed: whenIdle(() => confirmUninstall(context, apps, package)),
+          icon: const Icon(Icons.delete_outline),
+          label: Text(l10n.uninstall),
         ),
       ],
     );

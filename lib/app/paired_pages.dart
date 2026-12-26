@@ -19,12 +19,16 @@ class AppsAndFilesPage extends StatelessWidget {
   const AppsAndFilesPage({
     super.key,
     required this.serial,
+    required this.picker,
     required this.services,
     required this.section,
     required this.onSection,
   });
 
   final String serial;
+
+  /// Chooses the device.
+  final Widget picker;
   final AppServices services;
   final LibrarySection section;
   final ValueChanged<LibrarySection> onSection;
@@ -42,11 +46,13 @@ class AppsAndFilesPage extends StatelessWidget {
     return switch (section) {
       LibrarySection.apps => AppsScreen(
         serial: serial,
+        picker: picker,
         services: services,
         switcher: switcher,
       ),
       LibrarySection.files => FilesScreen(
         serial: serial,
+        picker: picker,
         services: services,
         switcher: switcher,
       ),
@@ -59,12 +65,16 @@ class MonitorPage extends StatelessWidget {
   const MonitorPage({
     super.key,
     required this.serial,
+    required this.picker,
     required this.services,
     required this.section,
     required this.onSection,
   });
 
   final String serial;
+
+  /// Chooses the device.
+  final Widget picker;
   final AppServices services;
   final MonitorSection section;
   final ValueChanged<MonitorSection> onSection;
@@ -82,11 +92,13 @@ class MonitorPage extends StatelessWidget {
     return switch (section) {
       MonitorSection.logcat => LogcatScreen(
         serial: serial,
+        picker: picker,
         services: services,
         switcher: switcher,
       ),
       MonitorSection.performance => PerformanceScreen(
         serial: serial,
+        picker: picker,
         services: services,
         switcher: switcher,
       ),

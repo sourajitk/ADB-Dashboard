@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/l10n.dart';
 import '../../domain/remote_entry.dart';
 
 // Not const: IconData defines its own equality.
@@ -45,3 +46,13 @@ String formatModified(String modified, String locale, {required DateTime now}) {
       : DateFormat.yMMMd(locale);
   return '${date.format(time)}, ${DateFormat.Hm(locale).format(time)}';
 }
+
+/// When [entry] was changed, for showing to the user.
+String describeModified(BuildContext context, RemoteEntry entry) =>
+    entry.modified.isEmpty
+    ? context.l10n.notAvailable
+    : formatModified(
+        entry.modified,
+        Localizations.localeOf(context).toString(),
+        now: DateTime.now(),
+      );

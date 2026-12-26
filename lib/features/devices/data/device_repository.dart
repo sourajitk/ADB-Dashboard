@@ -91,6 +91,7 @@ final class DeviceRepository {
       androidVersion: details?.release,
       apiLevel: details?.api,
       hardwareSerial: details?.serialNumber,
+      isTablet: details?.isTablet ?? false,
     );
   }
 
@@ -99,7 +100,7 @@ final class DeviceRepository {
       final output = await _adb.shell(
         device.serial,
         'getprop ro.build.version.release; getprop ro.build.version.sdk; '
-        'getprop ro.serialno',
+        'getprop ro.serialno; getprop ro.build.characteristics',
       );
       final lines = [for (final line in output.trim().split('\n')) line.trim()];
       if (lines.length < 2) {
@@ -109,6 +110,8 @@ final class DeviceRepository {
         release: lines[0],
         api: lines[1],
         serialNumber: lines.elementAtOrNull(2),
+        // A comma-separated list, for example `tablet,nosdcard`.
+        isTablet: lines.elementAtOrNull(3)?.contains('tablet') ?? false,
       );
     } on AdbException {
       // These details are optional; the device is still listed.
@@ -117,4 +120,9 @@ final class DeviceRepository {
   }
 }
 
-typedef _Details = ({String release, String api, String? serialNumber});
+typedef _Details = ({
+  String release,
+  String api,
+  String? serialNumber,
+  bool isTablet,
+});

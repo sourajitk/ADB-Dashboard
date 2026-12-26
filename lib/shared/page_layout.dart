@@ -3,20 +3,23 @@ import 'package:material_ui/material_ui.dart';
 import '../app/dimensions.dart';
 
 /// Title and actions that wrap on narrow windows. A page with several
-/// sections shows [switcher] where the title would be.
+/// sections shows [switcher] where the title would be, and one about a single
+/// device the [picker] for it.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
     this.title,
     this.switcher,
+    this.picker,
     this.subtitle,
     this.actions = const [],
   }) : assert((title == null) != (switcher == null), 'Pass exactly one');
 
   final String? title;
   final Widget? switcher;
+  final Widget? picker;
 
-  /// A short line under the title or switcher.
+  /// A few words after the title or switcher.
   final String? subtitle;
   final List<Widget> actions;
 
@@ -42,24 +45,23 @@ class PageHeader extends StatelessWidget {
 
   Widget _buildLead(BuildContext context) {
     final theme = Theme.of(context);
-    final lead =
-        switcher ?? Text(title!, style: theme.textTheme.headlineMedium);
+    final title = this.title;
     final subtitle = this.subtitle;
-    if (subtitle == null) {
-      return lead;
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        lead,
-        Text(
-          subtitle,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        if (title != null) Text(title, style: theme.textTheme.headlineMedium),
+        ?picker,
+        ?switcher,
+        if (subtitle != null)
+          Text(
+            subtitle,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
       ],
     );
   }

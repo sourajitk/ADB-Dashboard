@@ -38,6 +38,7 @@ class _QuickShellState extends State<QuickShell> {
   Widget build(BuildContext context) => SectionCard(
     title: context.l10n.quickShell,
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
         _Output(overview: widget.overview),
@@ -59,20 +60,25 @@ class _QuickShellState extends State<QuickShell> {
   );
 }
 
+/// Takes no more room than its text needs, up to a limit.
 class _Output extends StatelessWidget {
   const _Output({required this.overview});
+
+  static const double _maxHeight = 240;
 
   final OverviewController overview;
 
   @override
   Widget build(BuildContext context) {
+    if (overview.history.isEmpty) {
+      return Text(context.l10n.shellEmpty);
+    }
     final text = [
       for (final entry in overview.history)
         '\$ ${entry.command}\n${entry.output}',
     ].join('\n');
     return Container(
-      height: 160,
-      width: double.infinity,
+      constraints: const BoxConstraints(maxHeight: _maxHeight),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -83,9 +89,7 @@ class _Output extends StatelessWidget {
         reverse: true,
         child: SizedBox(
           width: double.infinity,
-          child: text.isEmpty
-              ? Text(context.l10n.shellEmpty)
-              : SelectableText(text, style: monospace),
+          child: SelectableText(text, style: monospace),
         ),
       ),
     );

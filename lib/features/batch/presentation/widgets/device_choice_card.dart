@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../shared/l10n.dart';
 import '../../../../shared/section_card.dart';
 import '../../../devices/domain/device.dart';
+import '../../../devices/presentation/widgets/device_label.dart';
 import '../batch_controller.dart';
 
 class DeviceChoiceCard extends StatelessWidget {
@@ -24,7 +25,7 @@ class DeviceChoiceCard extends StatelessWidget {
         for (final device in devices)
           CheckboxListTile(
             key: ValueKey(device.serial),
-            title: Text(device.name),
+            title: Text(deviceLabel(context.l10n, device)),
             subtitle: Text(
               device.serialNumber,
               maxLines: 1,

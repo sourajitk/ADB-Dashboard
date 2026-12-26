@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../app/dimensions.dart';
 import '../features/devices/domain/device.dart';
 import '../features/devices/presentation/devices_controller.dart';
 import 'l10n.dart';
 import 'page_layout.dart';
 
-/// Shows a per-device page for the selected device, with a picker above it.
+/// Shows a per-device page for the selected device, and hands it a picker for
+/// its header.
 /// The page is recreated when the device changes.
 class DeviceGate extends StatelessWidget {
   const DeviceGate({
@@ -16,7 +16,7 @@ class DeviceGate extends StatelessWidget {
   });
 
   final DevicesController controller;
-  final Widget Function(String serial) builder;
+  final Widget Function(String serial, Widget picker) builder;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -30,18 +30,12 @@ class DeviceGate extends StatelessWidget {
           body: context.l10n.noDeviceBody,
         );
       }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppDimensions.pageGap,
-        children: [
+      return KeyedSubtree(
+        key: ValueKey(selected.serial),
+        child: builder(
+          selected.serial,
           _DevicePicker(controller: controller, selected: selected),
-          Expanded(
-            child: KeyedSubtree(
-              key: ValueKey(selected.serial),
-              child: builder(selected.serial),
-            ),
-          ),
-        ],
+        ),
       );
     },
   );
@@ -55,7 +49,6 @@ class _DevicePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DropdownMenu<String>(
-    key: ValueKey(selected.serial),
     label: Text(context.l10n.deviceLabel),
     initialSelection: selected.serial,
     requestFocusOnTap: false,

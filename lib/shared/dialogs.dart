@@ -47,7 +47,8 @@ Future<void> showMessage(
   ),
 );
 
-/// Asks for one line of text. Returns null when cancelled.
+/// Asks for one line of text, starting with [initial]. Returns null when
+/// cancelled.
 Future<String?> promptText(
   BuildContext context, {
   required String title,
@@ -55,6 +56,7 @@ Future<String?> promptText(
   required String action,
   required String? Function(String value) validate,
   String? hint,
+  String initial = '',
 }) => showDialog<String>(
   context: context,
   builder: (context) => _PromptDialog(
@@ -63,6 +65,7 @@ Future<String?> promptText(
     action: action,
     validate: validate,
     hint: hint,
+    initial: initial,
   ),
 );
 
@@ -72,6 +75,7 @@ class _PromptDialog extends StatefulWidget {
     required this.label,
     required this.action,
     required this.validate,
+    required this.initial,
     this.hint,
   });
 
@@ -80,6 +84,7 @@ class _PromptDialog extends StatefulWidget {
   final String action;
   final String? Function(String value) validate;
   final String? hint;
+  final String initial;
 
   @override
   State<_PromptDialog> createState() => _PromptDialogState();
@@ -87,7 +92,21 @@ class _PromptDialog extends StatefulWidget {
 
 class _PromptDialogState extends State<_PromptDialog> {
   final _form = GlobalKey<FormState>();
-  final _text = TextEditingController();
+  late final _text = TextEditingController.fromValue(
+    TextEditingValue(
+      text: widget.initial,
+      selection: TextSelection(
+        baseOffset: 0,
+        extentOffset: _stemLength(widget.initial),
+      ),
+    ),
+  );
+
+  /// Leaves a file's extension out of what typing replaces.
+  static int _stemLength(String name) {
+    final dot = name.lastIndexOf('.');
+    return dot > 0 ? dot : name.length;
+  }
 
   @override
   void dispose() {

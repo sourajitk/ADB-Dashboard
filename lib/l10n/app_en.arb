@@ -177,7 +177,6 @@
   "columnApp": "App",
   "columnVersion": "Version",
   "columnSize": "Size",
-  "columnActions": "Actions",
   "notAvailable": "—",
   "debuggablePackage": "{package} · debuggable",
   "@debuggablePackage": {
@@ -190,7 +189,14 @@
   "restart": "Restart",
   "allowed": "Allowed",
   "denied": "Denied",
-  "launch": "Launch",
+  "launchApp": "Launch {name}",
+  "@launchApp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "forceStop": "Force stop",
   "clearData": "Clear data",
   "saveApk": "Save APK",
@@ -226,7 +232,7 @@
   "shortcutMovies": "Movies",
   "shortcutInternal": "Internal storage",
   "shortcutAppData": "App data (debuggable)",
-  "dropHint": "Drop files here to push them to this folder",
+  "dropHint": "Drop to upload to this folder",
   "copyPath": "Copy path",
   "pathCopied": "Path copied.",
   "noDebuggableApps": "No debuggable apps.",
@@ -252,22 +258,106 @@
   "nameInvalid": "Names cannot be empty or contain “/”.",
   "create": "Create",
   "upload": "Upload",
-  "download": "Download {name}",
-  "@download": {
+  "back": "Back",
+  "forward": "Forward",
+  "open": "Open",
+  "rename": "Rename",
+  "renameTitle": "Rename {name}",
+  "@renameTitle": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "moreFor": "More for {name}",
-  "@moreFor": {
+  "newName": "New name",
+  "nameTaken": "That name is already used in this folder.",
+  "copyFiles": "Copy",
+  "cutFiles": "Cut",
+  "pasteHere": "Paste here",
+  "downloadFiles": "Download",
+  "details": "Details",
+  "detailPath": "Path",
+  "detailCalculating": "Calculating…",
+  "selectAll": "Select all",
+  "selectItem": "Select {name}",
+  "@selectItem": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
+  "clearSelection": "Clear selection",
+  "selectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectedWithSize": "{selected} · {size}",
+  "@selectedWithSize": {
+    "placeholders": {
+      "selected": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clipboardCopy": "{count, plural, =1{1 item to copy} other{{count} items to copy}}",
+  "@clipboardCopy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clipboardMove": "{count, plural, =1{1 item to move} other{{count} items to move}}",
+  "@clipboardMove": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clipboardHint": "Open the folder to put it in, then paste.",
+  "deleteManyTitle": "{count, plural, =1{Delete 1 item?} other{Delete {count} items?}}",
+  "@deleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "replaceTitle": "{count, plural, =1{Replace 1 item?} other{Replace {count} items?}}",
+  "@replaceTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "replaceBody": "Already in this folder: {names}",
+  "@replaceBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "replace": "Replace",
+  "filterFolder": "Filter names",
+  "noFileMatches": "Nothing here matches the filter.",
+  "showHidden": "Show hidden files",
+  "hideHidden": "Hide hidden files",
+  "sortedAscending": "Sorted ascending",
+  "sortedDescending": "Sorted descending",
+  "emptyFolderHint": "Drop files here to upload them.",
+  "unauthorizedDevice": "Unauthorized device",
   "emptyFolder": "This folder is empty.",
   "copying": "Copying {name}…",
   "@copying": {
@@ -345,7 +435,7 @@
       }
     }
   },
-  "deleteBody": "It is permanently removed from the device. Folders are deleted with everything inside.",
+  "deleteBody": "This cannot be undone. Folders are deleted with everything inside.",
   "searchLog": "Filter by tag or message",
   "minLevel": "Minimum level",
   "levelVerbose": "Verbose",
@@ -444,8 +534,8 @@
     }
   },
   "apkWaiting": "Waiting",
-  "apkCopying": "Copying to the phone…",
-  "apkCopyingStats": "Copying to the phone · {stats}",
+  "apkCopying": "Copying to the device…",
+  "apkCopyingStats": "Copying to the device · {stats}",
   "@apkCopyingStats": {
     "placeholders": {
       "stats": {
@@ -453,8 +543,8 @@
       }
     }
   },
-  "apkTakingLong": "Still installing. Check the phone: it may be asking you to confirm.",
-  "apkConfirm": "Confirm the installation on the phone.",
+  "apkTakingLong": "Still installing. Check the device: it may be asking you to confirm.",
+  "apkConfirm": "Confirm the installation on the device.",
   "apkInstalled": "Installed",
   "installingOfMany": "Installing {index} of {count}",
   "@installingOfMany": {

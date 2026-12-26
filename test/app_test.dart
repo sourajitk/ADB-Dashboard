@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:adb_dashboard/app/dimensions.dart';
@@ -400,6 +401,83 @@ void main() {
     final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
     final picture = (avatar.foregroundImage! as ResizeImage).imageProvider;
     expect((picture as NetworkImage).url, AboutInfo.picture.toString());
+    await closeApp(tester);
+  });
+
+  testWidgets('shows the progress of an install from the overview', (
+    tester,
+  ) async {
+    final install = Completer<void>();
+    final adb =
+        FakeAdbClient(
+            (command) => command.contains('pm install')
+                ? const AdbOutput(stdout: 'Success')
+                : respondWithFixtures(command),
+          )
+          ..hold = (command) =>
+              command.contains('pm install') ? install.future : null;
+    await pumpApp(
+      tester,
+      adb: adb,
+      dialogs: FakeDialogs(pickedFile: '/x/a.apk'),
+    );
+    await openPage(tester, 'Overview');
+    Future<void> settle() async {
+      // Measuring the chosen file is real file access.
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+      }
+    }
+
+    await tester.tap(find.text('Install APK'));
+    await settle();
+    expect(find.text('a.apk'), findsOneWidget);
+    expect(find.text('Installing…'), findsOneWidget);
+
+    install.complete();
+    await settle();
+    expect(find.text('a.apk'), findsNothing);
+    expect(find.text('Done.'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('tells tablets and unauthorized devices apart', (tester) async {
+    await pumpApp(
+      tester,
+      respond: (command) => switch (command) {
+        'devices -l' => const AdbOutput(
+          stdout: 'R92Y device model:Tab\na1b2 unauthorized usb:1\n',
+        ),
+        _ when command.contains('ro.build.characteristics') => const AdbOutput(
+          stdout: '16\n36\nR92Y\ntablet,nosdcard\n',
+        ),
+        _ => respondWithFixtures(command),
+      },
+    );
+
+    expect(find.byIcon(Icons.tablet_android), findsOneWidget);
+    expect(find.text('Unauthorized device'), findsOneWidget);
+    expect(find.text('a1b2'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('puts the parts of a log line in columns', (tester) async {
+    final adb = FakeAdbClient(respondWithFixtures);
+    await pumpApp(tester, adb: adb);
+    await openPage(tester, 'Monitor');
+
+    adb.streams.last
+      ..add('12-22 10:24:25.247  1482  1482 W Sync: slow network')
+      ..add('--------- beginning of crash');
+    await tester.pump(const Duration(milliseconds: 200));
+
+    for (final part in ['12-22 10:24:25.247', 'W', 'Sync', 'slow network']) {
+      expect(find.text(part), findsOneWidget, reason: part);
+    }
+    expect(find.text('--------- beginning of crash'), findsOneWidget);
     await closeApp(tester);
   });
 

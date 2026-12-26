@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../shared/file_dialogs.dart';
 import '../../../../shared/l10n.dart';
 import '../apps_controller.dart';
 import 'app_row.dart';
@@ -8,10 +7,9 @@ import 'app_row.dart';
 /// The apps in a card under column headings. Only visible rows are built,
 /// as there can be hundreds of system apps.
 class AppTable extends StatelessWidget {
-  const AppTable({super.key, required this.apps, required this.dialogs});
+  const AppTable({super.key, required this.apps});
 
   final AppsController apps;
-  final FileDialogs dialogs;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +39,6 @@ class AppTable extends StatelessWidget {
                       key: ValueKey(visible[index].packageName),
                       app: visible[index],
                       apps: apps,
-                      dialogs: dialogs,
                       isWide: isWide,
                     ),
                   ),
@@ -82,14 +79,7 @@ class _Headings extends StatelessWidget {
               heading(AppColumns.version, l10n.columnVersion),
               heading(AppColumns.size, l10n.columnSize),
             ],
-            // Starts above the first icon, which sits inside its button.
-            SizedBox(
-              width: AppColumns.actions,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(start: 8),
-                child: Text(l10n.columnActions),
-              ),
-            ),
+            const SizedBox(width: AppColumns.launch),
           ],
         ),
       ),

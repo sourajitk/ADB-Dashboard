@@ -14,11 +14,13 @@ class PerformanceScreen extends StatefulWidget {
     super.key,
     required this.serial,
     required this.services,
+    required this.picker,
     required this.switcher,
   });
 
   final String serial;
   final AppServices services;
+  final Widget picker;
   final Widget switcher;
 
   @override
@@ -60,6 +62,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
     final l10n = context.l10n;
     final isPaused = _performance.isPaused;
     return PageHeader(
+      picker: widget.picker,
       switcher: widget.switcher,
       actions: [
         HeaderButton(
@@ -70,7 +73,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
           ),
         ),
         HeaderButton(
-          child: FilledButton.icon(
+          child: FilledButton.tonalIcon(
             onPressed: isPaused ? _performance.start : _performance.pause,
             icon: Icon(isPaused ? Icons.play_arrow : Icons.pause),
             label: Text(isPaused ? l10n.resume : l10n.pause),

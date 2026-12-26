@@ -19,6 +19,7 @@ final class Device {
     this.androidVersion,
     this.apiLevel,
     this.hardwareSerial,
+    this.isTablet = false,
   });
 
   /// The name wireless debugging advertises: `adb-<serial>-<random>`.
@@ -34,6 +35,9 @@ final class Device {
 
   /// `ro.serialno`, once the device has answered.
   final String? hardwareSerial;
+
+  /// Whether Android calls it a tablet, once the device has answered.
+  final bool isTablet;
 
   /// The serial number to show. Emulators keep their adb name, which tells
   /// them apart better than the value they report.
@@ -58,6 +62,7 @@ final class Device {
     String? androidVersion,
     String? apiLevel,
     String? hardwareSerial,
+    bool isTablet = false,
   }) => Device(
     serial: serial,
     state: state,
@@ -65,6 +70,7 @@ final class Device {
     androidVersion: androidVersion,
     apiLevel: apiLevel,
     hardwareSerial: hardwareSerial,
+    isTablet: isTablet,
   );
 
   @override
@@ -75,7 +81,8 @@ final class Device {
       other.model == model &&
       other.androidVersion == androidVersion &&
       other.apiLevel == apiLevel &&
-      other.hardwareSerial == hardwareSerial;
+      other.hardwareSerial == hardwareSerial &&
+      other.isTablet == isTablet;
 
   @override
   int get hashCode => Object.hash(
@@ -85,5 +92,6 @@ final class Device {
     androidVersion,
     apiLevel,
     hardwareSerial,
+    isTablet,
   );
 }

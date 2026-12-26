@@ -5,6 +5,7 @@ import '../../../app/services.dart';
 import '../../../shared/l10n.dart';
 import '../../../shared/page_layout.dart';
 import 'apps_controller.dart';
+import 'widgets/apk_progress.dart';
 import 'widgets/app_details_panel.dart';
 import 'widgets/app_filters.dart';
 import 'widgets/app_table.dart';
@@ -14,11 +15,13 @@ class AppsScreen extends StatefulWidget {
     super.key,
     required this.serial,
     required this.services,
+    required this.picker,
     required this.switcher,
   });
 
   final String serial;
   final AppServices services;
+  final Widget picker;
   final Widget switcher;
 
   @override
@@ -36,6 +39,7 @@ class _AppsScreenState extends State<AppsScreen> {
       widget.serial,
       catalog: widget.services.catalog,
       icons: widget.services.icons,
+      installer: widget.services.installer,
     );
     _apps.load().ignore();
   }
@@ -64,6 +68,7 @@ class _AppsScreenState extends State<AppsScreen> {
       spacing: AppDimensions.pageGap,
       children: [
         PageHeader(
+          picker: widget.picker,
           switcher: widget.switcher,
           subtitle: _summary(context),
           actions: [
@@ -77,7 +82,15 @@ class _AppsScreenState extends State<AppsScreen> {
           ],
         ),
         AppFilters(apps: _apps),
-        if (_apps.isBusy || _apps.isLoading) const LinearProgressIndicator(),
+        if (_apps.installing case final install?)
+          Card.filled(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: ApkProgress(install: install),
+            ),
+          )
+        else if (_apps.isBusy || _apps.isLoading)
+          const LinearProgressIndicator(),
         Expanded(child: _buildContent()),
       ],
     ),
@@ -110,12 +123,13 @@ class _AppsScreenState extends State<AppsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          Expanded(
-            child: AppTable(apps: _apps, dialogs: widget.services.dialogs),
-          ),
+          Expanded(child: AppTable(apps: _apps)),
           SizedBox(
             width: constraints.maxWidth < 1000 ? 288 : 320,
-            child: AppDetailsPanel(apps: _apps),
+            child: AppDetailsPanel(
+              apps: _apps,
+              dialogs: widget.services.dialogs,
+            ),
           ),
         ],
       ),

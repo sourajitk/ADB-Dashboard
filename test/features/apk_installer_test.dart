@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adb_dashboard/app/theme.dart';
 import 'package:adb_dashboard/core/adb/adb_client.dart';
 import 'package:adb_dashboard/features/apps/data/apk_installer.dart';
 import 'package:adb_dashboard/features/apps/domain/apk_install.dart';
@@ -93,9 +94,10 @@ void main() {
 
   testWidgets('shows each APK and the request to confirm', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: Scaffold(
+        home: const Scaffold(
           body: ResultsCard(
             results: [
               BatchResult(
@@ -115,7 +117,10 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Installing 2 of 3'), findsOneWidget);
-    expect(find.text('Confirm the installation on the phone.'), findsOneWidget);
+    expect(
+      find.text('Confirm the installation on the device.'),
+      findsOneWidget,
+    );
     expect(find.text('Waiting'), findsOneWidget);
     final bar = tester.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),

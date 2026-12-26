@@ -12,6 +12,7 @@ import '../features/batch/data/saved_command_store.dart';
 import '../features/batch/presentation/batch_controller.dart';
 import '../features/controls/data/controls_repository.dart';
 import '../features/devices/data/device_repository.dart';
+import '../features/files/data/file_arranger.dart';
 import '../features/files/data/file_repository.dart';
 import '../features/overview/data/device_info_repository.dart';
 import '../features/overview/data/screen_mirror.dart';
@@ -45,8 +46,10 @@ final class AppServices {
        controls = ControlsRepository(adb),
        performance = PerformanceRepository(adb) {
     recorder = ScreenRecorder(deviceInfo);
+    installer = ApkInstaller(adb, files);
+    arranger = FileArranger(adb, files);
     batch = BatchController(
-      installer: ApkInstaller(adb, files),
+      installer: installer,
       device: deviceInfo,
       store: savedCommands,
     );
@@ -74,6 +77,8 @@ final class AppServices {
   final AppCatalog catalog;
   final AppIconRepository icons;
   final FileRepository files;
+  late final FileArranger arranger;
+  late final ApkInstaller installer;
   final DeviceInfoRepository deviceInfo;
   final ControlsRepository controls;
   final PerformanceRepository performance;

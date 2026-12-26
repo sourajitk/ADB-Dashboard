@@ -14,11 +14,13 @@ class LogcatScreen extends StatefulWidget {
     super.key,
     required this.serial,
     required this.services,
+    required this.picker,
     required this.switcher,
   });
 
   final String serial;
   final AppServices services;
+  final Widget picker;
   final Widget switcher;
 
   @override
@@ -49,6 +51,7 @@ class _LogcatScreenState extends State<LogcatScreen> {
         spacing: AppDimensions.pageGap,
         children: [
           PageHeader(
+            picker: widget.picker,
             switcher: widget.switcher,
             actions: [
               HeaderButton(
